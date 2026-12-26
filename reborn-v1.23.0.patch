@@ -73,14 +73,15 @@ index 0000000..4d49254
 +}
 diff --git a/internal/webui/music_page_test.go b/internal/webui/music_page_test.go
 new file mode 100644
-index 0000000..43907d3
+index 0000000..929c43d
 --- /dev/null
 +++ b/internal/webui/music_page_test.go
-@@ -0,0 +1,238 @@
+@@ -0,0 +1,239 @@
 +package webui
 +
 +import (
 +	"bytes"
++	"cmp"
 +	"compress/gzip"
 +	"context"
 +	"encoding/xml"
@@ -259,7 +260,7 @@ index 0000000..43907d3
 +	if err != nil {
 +		t.Skip("set MUSIC_LIVE to run")
 +	}
-+	a := startMusicBox(t, "AAAAAAAAAAAA", "Woonkamer", "SoundTouch 30", "10.77.0.2")
++	a := startMusicBox(t, "AAAAAAAAAAAA", "Woonkamer", cmp.Or(os.Getenv("MUSIC_MODEL"), "SoundTouch 30"), "10.77.0.2")
 +	b := startMusicBox(t, "BBBBBBBBBBBB", "Keuken", "SoundTouch 10", "10.77.0.3")
 +	a.peer, b.peer = b, &musicBox{}
 +	dir := t.TempDir()
@@ -292,7 +293,7 @@ index 0000000..43907d3
 +		b.mu.Lock()
 +		defer a.mu.Unlock()
 +		defer b.mu.Unlock()
-+		fmt.Fprintf(w, "A %s %s %d %s zone=%s bass=%d clock=%v\nB vol=%d zone=%s\n", a.source, a.play, a.vol, a.uri, a.zone, a.bass, a.clock, b.vol, b.zone)
++		fmt.Fprintf(w, "A %s %s %d %s zone=%s bass=%d clock=%v\nB %s %s vol=%d %s zone=%s\n", a.source, a.play, a.vol, a.uri, a.zone, a.bass, a.clock, b.source, b.play, b.vol, b.uri, b.zone)
 +	}))
 +	s.music.dir = dir + "/musicA"
 +	store2, err := presets.Load(dir + "/presets3.json")
@@ -312,7 +313,7 @@ index 0000000..43907d3
 +	two.SetBoxNameFn(func() (string, string) { return "Keuken", "SoundTouch 10" })
 +	two.music.dir = dir + "/musicB"
 +	go two.Run(ctx)
-+	s.SetBoxNameFn(func() (string, string) { return "Woonkamer", "SoundTouch 30" })
++	s.SetBoxNameFn(func() (string, string) { return "Woonkamer", cmp.Or(os.Getenv("MUSIC_MODEL"), "SoundTouch 30") })
 +	s.Run(ctx)
 +}
 diff --git a/internal/webui/music_update.go b/internal/webui/music_update.go
