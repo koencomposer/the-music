@@ -12,7 +12,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Muziek">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='27' fill='%231b74d5'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='10' stroke-linecap='round'%3E%3Cpath d='M28 50v20M44 36v48M60 24v72M76 40v40M92 52v16'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,/*ICON*/">
+<link rel="apple-touch-icon" href="data:image/png;base64,/*ICON180*/">
 <style>
 /*FONT*/
 /* The same tokens, tiles, pills and sheets, used throughout. */
@@ -50,6 +51,7 @@ h2{font-size:22px;font-weight:600;letter-spacing:-.3px}
 .big svg{fill:currentColor}
 .big.wait{background:#ffffff14;color:var(--soft);opacity:1;cursor:default}
 .spin{width:20px;height:20px;flex:none;border-radius:50%;border:3px solid #ffffff2e;border-top-color:var(--lit);animation:spin .8s linear infinite}
+.ink .spin{border-color:#0000002e;border-top-color:currentColor}
 @keyframes spin{to{transform:rotate(1turn)}}
 .tile.wait{background:#ffffff0d;border-color:transparent;animation:wait 1.4s ease-in-out infinite alternate}
 @keyframes wait{to{opacity:.45}}
@@ -87,7 +89,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .demo{margin:28px 4px 0;font-size:14px;color:var(--muted);text-align:center}.demo a{color:var(--soft);display:inline-block;padding:4px 0;overflow-wrap:anywhere}#more,#ver{font-size:16px;font-weight:600;padding:12px;text-decoration:none}#ver{display:block;margin:auto;color:var(--soft)}
 /* sheet, toast */
 .shade{position:fixed;inset:0;z-index:20;background:#0007}
-.sheet{position:fixed;z-index:21;left:0;right:0;bottom:0;max-height:88dvh;overflow:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:var(--sheet);animation:up .2s ease-out}
+.sheet{position:fixed;z-index:21;left:0;right:0;bottom:0;max-height:88dvh;overflow:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:var(--sheet);animation:up .14s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .sheet header{display:flex;align-items:center;gap:12px;margin-bottom:14px}.sheet h2{flex:1;min-width:0;padding-left:4px;overflow-wrap:anywhere}
 .sheet .tile{min-height:104px}.danger{color:var(--danger);background:none}
@@ -127,21 +129,20 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
   <div id="results" aria-live="polite"></div>
   <p class="demo" id="demo" hidden></p>
   <p class="demo"><a href="/reborn" id="more" hidden></a><button id="ver" hidden></button></p>
-  <p class="demo">Based on STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). <a href="https://github.com/JRpersonal/streborn" target="_blank" rel="noopener">github.com/JRpersonal/streborn</a>. Modified. Not made by or with Bose.</p>
+  <p class="demo">Gebaseerd op STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). <a href="https://github.com/JRpersonal/streborn" target="_blank" rel="noopener">github.com/JRpersonal/streborn</a>. Aangepast. Niet gemaakt door of samen met Bose. Het SoundTouch-icoon is van Bose.</p>
  </main>
 </div>
 <div id="sheet"></div><div class="toast" id="toast" role="status"></div>
 <script>
 {
 const ICON=/*ICONS*/{};
-const NL=!(navigator.language||'nl').toLowerCase().startsWith('en');
-const T=NL?{off:'Uit',ready:'Kies een zender',tapOn:'Tik op een zender om te beginnen',play:'Afspelen',pause:'Pauze',on:'Zet aan',turnOff:'Zet uit',quieter:'Zachter',louder:'Harder',volume:'Volume',stations:'Zenders',edit:'Zenders wijzigen',done:'Klaar met wijzigen',empty:'Zender kiezen',rooms:'Speakers',here:'Deze speaker',open:'Tik om te bedienen',gone:'Niet bereikbaar',joined:'Speelt mee',together:'Overal afspelen',apart:'Weer apart afspelen',find:'Zender zoeken',search:'Zoek',ph:'Bijvoorbeeld NPO Radio 2',none:'Niets gevonden. Probeer een andere naam.',busy:'Zoeken...',offline:'Geen verbinding met de speaker.',wait:'Verbinden...',moment:'Even geduld',hello:'De speaker zoeken',fail:'Dat lukte niet. Probeer het nog eens.',keep:'Bewaren',where:'Op welke knop?',close:'Sluiten',saved:n=>`Bewaard op knop ${n}`,replace:'Andere zender kiezen',remove:'Weghalen',removed:n=>`Knop ${n} is leeg`,free:'Leeg',bt:'Bluetooth',aux:'Kabel (AUX)',more:'Meer instellingen (wekker, Spotify, updates)',fresh:'Nieuw scherm klaar. Bijwerken',freshing:'Bijwerken...',ver:'Over dit scherm',made:d=>`Dit scherm is van ${d}.`,newest:'Je hebt het nieuwste scherm.',noNet:'Kon niet kijken of er iets nieuws is.',program:'Er is een nieuw scherm, maar daarvoor is eerst een nieuwe installer nodig.',prev:'Vorige scherm terugzetten',partly:n=>`Niet gelukt op ${n}. Probeer het zo nog eens.`,demo:'Voorbeeld met verzonnen speakers en een korte zenderlijst. Er klinkt geen geluid.'}
-:{off:'Off',ready:'Choose a station',tapOn:'Tap a station to begin',play:'Play',pause:'Pause',on:'Switch on',turnOff:'Switch off',quieter:'Quieter',louder:'Louder',volume:'Volume',stations:'Stations',edit:'Change stations',done:'Done changing',empty:'Choose a station',rooms:'Speakers',here:'This speaker',open:'Tap to control',gone:'Not reachable',joined:'Playing along',together:'Play everywhere',apart:'Play separately again',find:'Find a station',search:'Search',ph:'For example Classic FM',none:'Nothing found. Try another name.',busy:'Searching...',offline:'No connection with the speaker.',wait:'Connecting...',moment:'One moment',hello:'Looking for the speaker',fail:'That did not work. Please try again.',keep:'Save',where:'On which button?',close:'Close',saved:n=>`Saved on button ${n}`,replace:'Choose another station',remove:'Remove',removed:n=>`Button ${n} is empty`,free:'Empty',bt:'Bluetooth',aux:'Cable (AUX)',more:'More settings (alarm, Spotify, updates)',fresh:'New screen ready. Update',freshing:'Updating...',ver:'About this screen',made:d=>`This screen is from ${d}.`,newest:'You have the newest screen.',noNet:'Could not check for a new screen.',program:'There is a new screen, but it needs a new installer first.',prev:'Put the previous screen back',partly:n=>`Did not work on ${n}. Please try again in a moment.`,demo:'Example with made-up speakers and a short station list. There is no sound.'};
+const T={off:'Uit',ready:'Kies een zender',tapOn:'Tik op een zender om te beginnen',play:'Afspelen',pause:'Pauze',on:'Zet aan',turnOff:'Zet uit',quieter:'Zachter',louder:'Harder',volume:'Volume',stations:'Zenders',edit:'Zenders wijzigen',done:'Klaar met wijzigen',empty:'Zender kiezen',rooms:'Speakers',here:'Deze speaker',open:'Tik om te bedienen',gone:'Niet bereikbaar',joined:'Speelt mee',together:'Overal afspelen',apart:'Weer apart afspelen',find:'Zender zoeken',search:'Zoek',ph:'Bijvoorbeeld NPO Radio 2',none:'Niets gevonden. Probeer een andere naam.',busy:'Zoeken...',offline:'Geen verbinding met de speaker.',wait:'Verbinden...',moment:'Even geduld',hello:'De speaker zoeken',fail:'Dat lukte niet. Probeer het nog eens.',keep:'Bewaren',where:'Op welke knop?',close:'Sluiten',saved:n=>`Bewaard op knop ${n}`,notSaved:n=>`Bewaren op knop ${n} lukte niet. Probeer het nog eens.`,saving:'Bewaren...',replace:'Andere zender kiezen',remove:'Weghalen',removed:n=>`Knop ${n} is leeg`,free:'Leeg',bt:'Bluetooth',aux:'Kabel (AUX)',more:'Meer instellingen (wekker, Spotify, updates)',fresh:'Nieuw scherm klaar. Bijwerken',freshing:'Bijwerken...',ver:'Over dit scherm',made:d=>`Dit scherm is van ${d}.`,newest:'Je hebt het nieuwste scherm.',noNet:'Kon niet kijken of er iets nieuws is.',program:'Er is een nieuw scherm, maar daarvoor is eerst een nieuw installatieprogramma nodig.',prev:'Vorige scherm terugzetten',partly:n=>`Niet gelukt op ${n}. Probeer het zo nog eens.`,demo:'Voorbeeld met verzonnen speakers en een korte zenderlijst. Er klinkt geen geluid.'};
 /* The tile colours; yellow carries black text. */
 const TINT=[['#1b74d5','#0357b1'],['#d53c45','#b0182d'],['#1d6746','#004b2d'],['#fedb86','#f5c542',1],['#8644c1','#6923a2'],['#138282','#006565']];
 const $=i=>document.getElementById(i);
 const el=(tag,cls,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids.filter(k=>k!=null));return e};
 const ic=n=>{const s=el('span');s.innerHTML=ICON[n]||'';return s.firstChild||s};
+const spin=()=>{const s=el('span','spin');s.style.animationDelay=-(Date.now()%800)+'ms';return s};
 const label=(b,n,t)=>{b.replaceChildren(ic(n));b.setAttribute('aria-label',t);b.title=t};
 
 /* ---- the speaker: Reborn's own calls, or a pretend one when there is none ---- */
@@ -162,7 +163,7 @@ function pretend(){
   return async(path,method,b)=>{
     await new Promise(r=>setTimeout(r,120));const p=path.split('?')[0];let m;
     if(p==='/search')return list.filter(x=>x.name.toLowerCase().includes(b.toLowerCase()));
-    if(p==='/api/agent/version')return{version:'demo',friendlyName:NL?'Woonkamer':'Living room',model:'SoundTouch 30'};
+    if(p==='/api/agent/version')return{version:'demo',friendlyName:'Woonkamer',model:'SoundTouch 30'};
     if(p==='/api/nowplaying')return s.source==='STANDBY'?{source:'STANDBY'}:{...s};
     if(p==='/api/stream/title')return{title:s.source==='UPNP'&&s.playStatus==='PLAY_STATE'&&songs[s.presetSlot]||''};
     if(p==='/api/box/volume'){if(method!=='GET')s.volume=b.value;return{value:s.volume}}
@@ -177,7 +178,7 @@ function pretend(){
     if(p==='/api/pause')s.playStatus='PAUSE_STATE';if(p==='/api/resume')s.playStatus='PLAY_STATE';
     if(p==='/api/box/power')s.source=b.on?'UPNP':'STANDBY';
     if(p==='/api/recent')return[];
-    if(p==='/api/peers')return[{name:NL?'Keuken':'Kitchen',url:'#',ip:'192.0.2.11',deviceID:'B',reachable:true}];
+    if(p==='/api/peers')return[{name:'Keuken',url:'#',ip:'192.0.2.11',deviceID:'B',reachable:true}];
     if(p==='/api/box/zone'){if(method==='POST')s.group=true;if(method==='DELETE')s.group=false;return{ok:true}}
     return{ok:true};
   };
@@ -189,7 +190,9 @@ const isOn=()=>!!np.source&&np.source!=='STANDBY';
 const playing=()=>isOn()&&!['PAUSE_STATE','STOP_STATE'].includes(np.playStatus);
 const inGroup=p=>!!zone&&zone.some(m=>!m.isSelf&&((p.deviceID&&m.deviceID===p.deviceID)||(p.ip&&m.ip===p.ip)));
 const grouped=()=>!!zone&&zone.length>1;
-const key=n=>keys.find(k=>+k.slot===n&&(k.name||k.stream_url||k.uri));
+/* What is being saved shows at once: button -> its new station, or null for the button it moves away from. */
+const pending=new Map();
+const key=n=>pending.has(n)?pending.get(n):keys.find(k=>+k.slot===n&&(k.name||k.stream_url||k.uri));
 const quiet=(...a)=>call(...a).catch(()=>null);
 
 async function look(all){
@@ -215,7 +218,7 @@ async function act(first,...a){
 }
 
 /* ---- drawing ---- */
-function tick(){const d=new Date(),l=NL?'nl-NL':'en-GB';$('clock').textContent=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});const s=d.toLocaleDateString(l,{weekday:'long',day:'numeric',month:'long'});$('day').textContent=s[0].toUpperCase()+s.slice(1)}
+function tick(){const d=new Date();$('clock').textContent=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});const s=d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'});$('day').textContent=s[0].toUpperCase()+s.slice(1)}
 const wave=()=>el('span','wave',el('i'),el('i'),el('i'));
 function draw(){
   const on=isOn(),p=playing(),name=np.source==='BLUETOOTH'?T.bt:np.source==='AUX'?T.aux:key(+np.presetSlot)?.name||np.station||np.itemName||np.title||'';
@@ -223,7 +226,7 @@ function draw(){
   $('title').textContent=lost?T.offline:wait?T.moment:!on?T.off:name||T.ready;
   $('line').textContent=lost?'':wait?T.hello:!on?T.tapOn:song||[np.artist,np.title!==name&&np.title].filter(Boolean).join(' - ');
   label($('power'),'power',on?T.turnOff:T.on);$('power').classList.toggle('on',on);
-  if(!wait||!$('pause').classList.contains('wait'))$('pause').replaceChildren(...(wait?[el('span','spin'),T.wait]:[ic(p?'pause':'play'),p?T.pause:T.play]));
+  $('pause').replaceChildren(...(wait?[spin(),T.wait]:[ic(p?'pause':'play'),p?T.pause:T.play]));
   $('pause').classList.toggle('wait',wait);$('pause').setAttribute('aria-busy',wait);
   for(const i of['down','up'])$(i).disabled=!on||wait;
   for(const i of['pause','power','edit'])$(i).disabled=wait;
@@ -238,9 +241,10 @@ function draw(){
   $('together').replaceChildren(ic('users'),grouped()?T.apart:T.together);$('together').classList.toggle('on',grouped());
 }
 function stationTile(n,k,live){
-  const c=TINT[n-1],t=el('button','tile'+(!k?' add':live?' on':' tint'+(c[2]?' ink':'')),el('span','tile-top',String(n),!k?ic('plus'):edit?ic('pencil'):live?wave():null),el('b','',k?k.name:T.empty));
+  const c=TINT[n-1],t=el('button','tile'+(!k?' add':live?' on':' tint'+(c[2]?' ink':'')),el('span','tile-top',String(n),k?.saving?spin():!k?ic('plus'):edit?ic('pencil'):live?wave():null),el('b','',k?k.name:T.empty));
   t.style.cssText=`--c1:${c[0]};--c2:${c[1]}`;
-  t.onclick=()=>!k?find(n):edit?change(n,k):act(()=>{np={source:'UPNP',playStatus:'PLAY_STATE',presetSlot:n};song=''},'/api/play/'+n,'POST');
+  if(k?.saving){t.setAttribute('aria-busy',true);t.setAttribute('aria-label',`${k.name}. ${T.saving}`)}
+  t.onclick=()=>k?.saving?0:!k?find(n):edit?change(n,k):act(()=>{np={source:'UPNP',playStatus:'PLAY_STATE',presetSlot:n};song=''},'/api/play/'+n,'POST');
   return t;
 }
 let tt;function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),3200)}
@@ -258,21 +262,33 @@ const pill=(t,f,c='')=>{const b=el('button','pill '+c,t);b.onclick=f;return b};
 function change(n,k){sheet(k.name,pill(T.replace,()=>{shut();find(n)}),pill(T.remove,async()=>{shut();if(await act(()=>{keys=keys.filter(x=>+x.slot!==n)},'/api/presets/'+n,'DELETE'))toast(T.removed(n))},'danger'))}
 function where(st){
   const g=el('div','tiles');
-  for(let n=1;n<7;n++){const k=key(n),t=stationTile(n,k,false);t.querySelector('b').textContent=k?k.name:T.free;t.onclick=()=>{shut();save(n,st)};g.append(t)}
+  for(let n=1;n<7;n++){const k=key(n),t=stationTile(n,k,false);if(n===wanted){t.classList.remove('add','tint','ink');t.classList.add('on')}t.querySelector('b').textContent=k?k.name:T.free;t.disabled=!!k?.saving;t.onclick=()=>{shut();save(n,st)};g.append(t)}
   sheet(T.where,g);
 }
-async function save(n,st){
-  const url=st.url_resolved||st.url,b={slot:n,type:'radio',name:st.name,stream_url:url,art:/^https?:/.test(st.favicon||'')?st.favicon:'',codec:st.codec||'',homepage:st.homepage||''};if(st.bitrate)b.bitrate=st.bitrate;
-  busy++;wanted=0;
-  try{
-    try{await call('/api/presets/'+n,'PUT',b)}
-    catch(e){ /* a station sits on one key at a time: move it here */
-      if(e.status!==409||e.body?.code!=='already-on-slot')throw e;
-      if(+e.body.slot!==n)await call('/api/box/preset-move','POST',{from:+e.body.slot,to:n});
-    }
-    toast(T.saved(n));$('results').replaceChildren();$('q').value='';edit=false;
-  }catch(e){console.warn(e);toast(T.fail)}
-  busy--;look(true);
+/* Straight back to the stations; the speaker saves in the background, one station after the other. */
+let queue=Promise.resolve();
+function save(n,st){
+  const url=st.url_resolved||st.url,b={slot:n,type:'radio',name:st.name.trim(),stream_url:url,art:/^https?:/.test(st.favicon||'')?st.favicon:'',codec:st.codec||'',homepage:st.homepage||''};if(st.bitrate)b.bitrate=st.bitrate;
+  const mine={...b,saving:true},from=[1,2,3,4,5,6].find(x=>x!==n&&key(x)?.stream_url===url&&!key(x).saving);
+  pending.set(n,mine);if(from)pending.set(from,null);
+  wanted=0;edit=false;turn++;$('results').replaceChildren();$('q').value='';$('q').blur();draw();
+  $('stations').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  queue=queue.then(async()=>{
+    let moved=from;
+    try{
+      try{await call('/api/presets/'+n,'PUT',b)}
+      catch(e){ /* a station sits on one button at a time: move it here */
+        if(e.status!==409||e.body?.code!=='already-on-slot')throw e;
+        if(+e.body.slot!==n)await call('/api/box/preset-move','POST',{from:moved=+e.body.slot,to:n});
+      }
+      keys=[...keys.filter(k=>+k.slot!==n&&+k.slot!==moved),b];
+      const now=await quiet('/api/presets');if(now)keys=Array.isArray(now)?now:Object.values(now);
+      toast(T.saved(n));
+    }catch(e){console.warn(e);toast(e.status?T.notSaved(n):T.offline)}
+    if(pending.get(n)===mine)pending.delete(n);
+    if(from&&pending.get(from)===null)pending.delete(from);
+    draw();
+  });
 }
 
 /* ---- finding stations: the browser asks the public station list itself ---- */
@@ -292,7 +308,7 @@ $('find').onsubmit=async e=>{e.preventDefault();const q=$('q').value.trim(),mine
   $('results').replaceChildren(...(l.length?l.map(s=>{
     const a=el('button','round'),b=el('button','round');label(a,'play',`${T.play}: ${s.name}`);label(b,'plus',`${T.keep}: ${s.name}`);
     a.onclick=()=>act(()=>{np={source:'UPNP',playStatus:'PLAY_STATE',station:s.name};song=''},'/api/play','POST',{url:s.url_resolved||s.url,title:s.name,icon:s.favicon||'',codec:s.codec||''});
-    b.onclick=()=>wanted?save(wanted,s):where(s);
+    b.onclick=()=>where(s);
     return el('div','row',el('div','',el('b','',s.name.trim()),el('small','',[s.countrycode,s.bitrate&&s.bitrate+' kbps'].filter(Boolean).join(', '))),a,b)}):[el('p','none',T.none)]))};
 
 /* ---- controls ---- */
@@ -359,7 +375,7 @@ async function renew(){
 $('fresh').onclick=renew;
 $('ver').onclick=async()=>{
   $('ver').disabled=true;await fresh();$('ver').disabled=false;
-  const[y,m,d,t]=mine.version.split('-'),day=new Date(Date.UTC(y,m-1,d,+t.slice(0,2),+t.slice(2))).toLocaleString(NL?'nl-NL':'en-GB',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+  const[y,m,d,t]=mine.version.split('-'),day=new Date(Date.UTC(y,m-1,d,+t.slice(0,2),+t.slice(2))).toLocaleString('nl-NL',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
   const news=!latest?T.noNet:latest.needs>mine.level?T.program:mine.version<latest.version||behind.length?'':T.newest;
   if(!news&&!behind.length)behind=[{name:me.friendlyName||T.here,url:'',self:true}]; /* skipped before, now asked for */
   const k=[el('p','none',T.made(day)+' '+news)];
@@ -368,7 +384,6 @@ $('ver').onclick=async()=>{
   sheet(T.ver,...k);
 };
 
-document.documentElement.lang=NL?'nl':'en';
 for(const[i,t]of Object.entries({hStations:T.stations,hRooms:T.rooms,hFind:T.find,go:T.search,demo:T.demo,more:T.more,ver:T.ver}))$(i).textContent=t;
 $('q').placeholder=T.ph;$('q').setAttribute('aria-label',T.find);$('mag').append(ic('search'));
 label($('down'),'minus',T.quieter);label($('up'),'plus',T.louder);
