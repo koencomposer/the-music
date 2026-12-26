@@ -250,10 +250,16 @@ const Six={
     const n=+w.n;if(n&&(await Six.read()).some(p=>+p.slot===n&&p.name===w.name))return Six.api('/api/play/'+n,'POST');
     return Six.api('/api/play','POST',{url:String(w.url),title:String(w.name),icon:String(w.icon||''),codec:String(w.codec||'')});
   },
+  /* The group test: this speaker leads a real Bose group, the others join it. */
+  async lead(skip=[]){
+    const slaves=(await Six.api('/api/peers')||[]).filter(r=>r.reachable!==false&&r.deviceID&&r.ip&&!skip.includes(r.ip)).map(r=>({deviceID:r.deviceID,ip:r.ip}));
+    if(!slaves.length)throw new Error('nobody');const a=await Six.api('/api/box/zone','POST',{mode:'native',slaves});if(a?.ok===false)throw new Error('no group');return true;
+  },
+  apart:()=>Six.api('/api/box/zone','DELETE'),
   /* The hidden page: does what the page around it asks, for pages from this home only. */
   async help(){
     addEventListener('message',async e=>{
-      if(e.source!==parent||!LAN.test(e.origin)||!['read','write','now','play'].includes(e.data?.job))return;
+      if(e.source!==parent||!LAN.test(e.origin)||!['read','write','now','play','lead','apart'].includes(e.data?.job))return;
       const{id,job,set}=e.data;let a;try{a={id,value:await Six[job](set)}}catch(x){a={id,error:x.status||1}}
       parent.postMessage(a,e.origin);
     });
@@ -265,7 +271,7 @@ const Six={
 if(self!==top&&HOME.test(location.hostname)){if(location.hash==='#samen')Six.help();else location.replace('/reborn'+location.hash)}
 else{
 const ICON=/*ICONS*/{};
-const T={off:'Uit',ready:'Kies een zender',tapOn:'Tik op een zender om te beginnen',play:'Afspelen',pause:'Pauze',on:'Zet aan',turnOff:'Zet uit',quieter:'Zachter',louder:'Harder',volume:'Volume',stations:'Zenders',edit:'Zenders wijzigen',done:'Klaar met wijzigen',empty:'Zender kiezen',rooms:'Speakers',here:'Deze speaker',open:'Tik om te bedienen',gone:'Niet bereikbaar',joined:'Speelt mee',onlyRadio:'Samen afspelen werkt met radio. Kies eerst een zender.',pickOne:'Kies een zender. Die speelt dan overal.',notAlong:n=>`${n} speelt niet mee. Probeer het nog eens.`,together:'Overal afspelen',apart:'Weer apart afspelen',starting:'Laden...',before:'Vorige nummer',next:'Volgende nummer',spotify:'Muziek kiezen in Spotify',openSpotify:'Spotify openen',spotifyHow:n=>`Kies je muziek in de Spotify-app. Tik daar op het speaker-icoontje en kies ${n}. Je ziet het nummer dan hier.`,keepList:'Afspeellijst op een knop bewaren',premium:'Hiervoor is Spotify Premium nodig.',noLogin:'Speel eerst iets vanuit de Spotify-app op deze speaker en bewaar het dan.',noStart:n=>`${n} start niet. Probeer het nog eens of kies een andere zender.`,popular:'Populair in Nederland',same:'Overal dezelfde zenders',sameWhich:'Kies welke zenders op alle speakers komen. De andere worden vervangen.',like:n=>`Zoals op ${n}`,notYet:n=>`${n} heeft de nieuwe zenders nog niet. Dat volgt vanzelf.`,find:'Zender zoeken',findFor:n=>`Zender voor knop ${n}`,move:'Verplaatsen',moveTo:'Naar welke knop?',hint:'Tik op een zender om hem te wijzigen. Houd hem vast en sleep hem om te ruilen.',search:'Zoek',ph:'Zoek een zender',none:'Niets gevonden. Probeer een andere naam.',busy:'Zoeken...',offline:'Geen verbinding met de speaker.',wait:'Verbinden...',moment:'Even geduld',hello:'De speaker zoeken',live:'Live radio',fail:'Dat lukte niet. Probeer het nog eens.',keep:'Bewaren',where:'Op welke knop?',close:'Sluiten',saved:n=>`Bewaard op knop ${n}`,notSaved:n=>`Bewaren op knop ${n} lukte niet. Probeer het nog eens.`,saving:'Bewaren...',replace:'Andere zender kiezen',remove:'Weghalen',removed:n=>`Knop ${n} is leeg`,free:'Leeg',bt:'Bluetooth',aux:'Kabel (AUX)',more:'Meer instellingen',moreSub:'Spotify, wifi en al het andere. Gebruik daar niet de knop voor updates: die haalt dit scherm weg.',settings:'Instellingen',back:'Terug',
+const T={off:'Uit',ready:'Kies een zender',tapOn:'Tik op een zender om te beginnen',play:'Afspelen',pause:'Pauze',on:'Zet aan',turnOff:'Zet uit',quieter:'Zachter',louder:'Harder',volume:'Volume',stations:'Zenders',edit:'Zenders wijzigen',done:'Klaar met wijzigen',empty:'Zender kiezen',rooms:'Speakers',here:'Deze speaker',open:'Tik om te bedienen',gone:'Niet bereikbaar',joined:'Speelt mee',test:'Groepstest',testLead:n=>`${n} laten leiden`,testSub:'Probeert of alles precies gelijk kan spelen.',testHow:n=>`Zet eerst een zender aan op ${n}. ${n} leidt dan de groep en de andere speaker komt erbij. Kijk daarna een minuut naar het scherm van de Bose.`,testRisk:'Zie je Download met een lege balk? Haal dan beide Bose-kastjes 1 minuut van de stroom.',testGo:'Start de test',testing:'Groep maken...',testOn:n=>`De groep speelt. Kijk een minuut naar het scherm van ${n}.`,testBad:'De groep is niet gelukt. Probeer het nog eens.',testStop:'Test stoppen',testStopSub:'De speakers spelen dan weer apart.',onlyRadio:'Samen afspelen werkt met radio. Kies eerst een zender.',pickOne:'Kies een zender. Die speelt dan overal.',notAlong:n=>`${n} speelt niet mee. Probeer het nog eens.`,together:'Overal afspelen',apart:'Weer apart afspelen',starting:'Laden...',before:'Vorige nummer',next:'Volgende nummer',spotify:'Muziek kiezen in Spotify',openSpotify:'Spotify openen',spotifyHow:n=>`Kies je muziek in de Spotify-app. Tik daar op het speaker-icoontje en kies ${n}. Je ziet het nummer dan hier.`,keepList:'Afspeellijst op een knop bewaren',premium:'Hiervoor is Spotify Premium nodig.',noLogin:'Speel eerst iets vanuit de Spotify-app op deze speaker en bewaar het dan.',noStart:n=>`${n} start niet. Probeer het nog eens of kies een andere zender.`,popular:'Populair in Nederland',same:'Overal dezelfde zenders',sameWhich:'Kies welke zenders op alle speakers komen. De andere worden vervangen.',like:n=>`Zoals op ${n}`,notYet:n=>`${n} heeft de nieuwe zenders nog niet. Dat volgt vanzelf.`,find:'Zender zoeken',findFor:n=>`Zender voor knop ${n}`,move:'Verplaatsen',moveTo:'Naar welke knop?',hint:'Tik op een zender om hem te wijzigen. Houd hem vast en sleep hem om te ruilen.',search:'Zoek',ph:'Zoek een zender',none:'Niets gevonden. Probeer een andere naam.',busy:'Zoeken...',offline:'Geen verbinding met de speaker.',wait:'Verbinden...',moment:'Even geduld',hello:'De speaker zoeken',live:'Live radio',fail:'Dat lukte niet. Probeer het nog eens.',keep:'Bewaren',where:'Op welke knop?',close:'Sluiten',saved:n=>`Bewaard op knop ${n}`,notSaved:n=>`Bewaren op knop ${n} lukte niet. Probeer het nog eens.`,saving:'Bewaren...',replace:'Andere zender kiezen',remove:'Weghalen',removed:n=>`Knop ${n} is leeg`,free:'Leeg',bt:'Bluetooth',aux:'Kabel (AUX)',more:'Meer instellingen',moreSub:'Spotify, wifi en al het andere. Gebruik daar niet de knop voor updates: die haalt dit scherm weg.',settings:'Instellingen',back:'Terug',
  sleep:'Slaaptimer',sleepOff:'Uit',sleepAt:t=>`Gaat uit om ${t}`,sleepNone:'De muziek stopt vanzelf na',min:n=>`${n} min`,alarms:'Wekker',addAlarm:'Wekker toevoegen',newAlarm:'Nieuwe wekker',changeAlarm:'Wekker wijzigen',days:'Dagen',station:'Zender',every:'Elke dag',work:'Werkdagen',weekend:'Weekend',asIs:'Zoals het staat',autoOff:n=>`Gaat na ${n} minuten vanzelf weer uit.`,offAt:t=>`Gaat om ${t} vanzelf weer uit.`,noKeys:'Bewaar eerst een zender op een knop. Daarna kun je hem als wekker kiezen.',noKey:'Op die knop staat geen zender meer. Kies een andere zender.',noClock:'De speaker weet nog niet hoe laat het is. De wekker gaat pas af als dat goed staat.',pickDay:'Kies minstens een dag.',
  sound:'Geluid',bass:'Lage tonen',normal:'Normaal',limit:'Hoogste volume',noLimit:'Geen grens',speaker:'Speaker',name:'Naam',nightClock:'Klok tonen als hij uit staat',restart:'Opnieuw opstarten',restartSure:'De muziek stopt. Na een paar minuten doet de speaker het weer. Laat de stekker erin zitten.',restarting:'De speaker start opnieuw op.',screen:'Scherm',verSub:'Versie en bijwerken',key:n=>`Knop ${n}`,fresh:'Nieuw scherm klaar. Bijwerken',freshing:'Bijwerken...',ver:'Over dit scherm',made:d=>`Dit scherm is van ${d}.`,newest:'Je hebt het nieuwste scherm.',noNet:'Kon niet kijken of er iets nieuws is.',program:'Er is een nieuw scherm, maar daarvoor is eerst een nieuw installatieprogramma nodig.',partly:n=>`Niet gelukt op ${n}. Probeer het zo nog eens.`,demo:'Voorbeeld met verzonnen speakers en een korte zenderlijst. Er klinkt geen geluid.'};
 /* The tile colours; yellow carries black text. */
@@ -619,6 +625,19 @@ async function joinIn(){
   await peek();const s=[...far.values()].find(s=>busyFar(s)&&key(s.presetSlot)?.name===s.name);all();even=Date.now()+30000; /* it plays elsewhere: that one everywhere */
   if(s)playKey(s.presetSlot,s.name);else toast(T.pickOne);
 }
+/* A Bose group ends at the speaker that leads it. */
+async function ungroup(){
+  const m=zone?.find(m=>m.isMaster&&!m.isSelf),r=m&&others().find(r=>r.ip===m.ip);let far=!!r;zone=[];zhold=Date.now()+9000;draw();
+  if(r)try{await reach(r,'apart',null,12000)}catch(e){console.warn(e);far=false}
+  if(!far)await act(null,'/api/box/zone','DELETE');zhold=Date.now()+4000;
+}
+/* Does a TV system also hang when it leads the group? Only the home itself can tell; a button in the settings tries it. */
+const tvs=()=>{const m=memo('models');return[...(me.model&&!GROUPS.test(me.model)?[{name:me.friendlyName||T.here,ip:'me'}]:[]),...others().filter(r=>m[idOf(r)]&&!GROUPS.test(m[idOf(r)]))]};
+async function leadTest(tv){
+  toast(T.testing);const skip=tvs().map(r=>r.ip);mates.clear();
+  try{await(tv.ip==='me'?Six.lead(skip):reach(tv,'lead',skip,60000));zone=[{isSelf:true,isMaster:tv.ip==='me'},...others().map(r=>({ip:r.ip,deviceID:r.deviceID,isMaster:r===tv}))];zhold=Date.now()+8000;draw();toast(T.testOn(tv.name));return true}
+  catch(e){console.warn(e);toast(T.testBad);return false}
+}
 function leave_all(){const l=pass({job:'off'});mates.clear();draw();return l}
 async function equal(){
   if(demo||!met)return;if(equalizing){anew=true;return}equalizing=true;
@@ -829,7 +848,7 @@ let typing;
 FOUND.addEventListener('touchmove',()=>document.activeElement===Q&&Q.blur(),{passive:true});
 Q.oninput=()=>{clearTimeout(typing);if(Q.value.trim().length<2){if(!FOUND.querySelector('h3'))suggest();return}typing=setTimeout(()=>FIND.requestSubmit(),400)};
 $('seek').onclick=()=>find(0);
-$('together').onclick=()=>along().length&&!zoned()?leave_all():!grouped()&&loose()?joinIn():grouped()?act(()=>{zone=[];zhold=Date.now()+4000},'/api/box/zone','DELETE')
+$('together').onclick=()=>along().length&&!zoned()?leave_all():!grouped()&&loose()?joinIn():grouped()?ungroup()
   :act(()=>{zhold=Date.now()+4000;zone=[{isSelf:true},...peers.filter(r=>r.reachable!==false)]},'/api/box/zone','POST',{mode:'native',slaves:peers.filter(r=>r.reachable!==false&&r.deviceID&&r.ip).map(r=>({deviceID:r.deviceID,ip:r.ip}))});
 
 /* ---- settings ---- */
@@ -859,6 +878,10 @@ function group(title,load){
 async function settings(){
   const parts=[
     group(T.sleep,sleepPart),group(T.alarms,alarmPart),group(T.sound,soundPart),group(T.speaker,speakerPart),
+    loose()&&tvs().length?group(T.test,async run=>{
+      const tv=tvs()[0];if(!tv)return null;if(zoned())return[line(T.testStop,T.testStopSub,async()=>{await ungroup();run()})];
+      return[line(T.testLead(tv.name),T.testSub,()=>sheet(T.test,el('p','',T.testHow(tv.name)),el('p','',T.testRisk),pill(T.testGo,async()=>{shut();await leadTest(tv);run()},'on')))];
+    }):null,
     demo?null:group(T.screen,async()=>[line(T.ver,T.verSub,about)]),
     demo?null:el('section','group',el('h3','','Reborn'),el('div','box',line(T.more,T.moreSub,()=>{
       const f=el('iframe'),wait=spin(),w=el('div','frame',wait,f);f.title=T.more;f.onload=()=>wait.remove();f.src='/reborn';
