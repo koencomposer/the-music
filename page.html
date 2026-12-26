@@ -48,6 +48,11 @@ h2{font-size:22px;font-weight:600;letter-spacing:-.3px}
 .play .round{width:64px;height:64px;color:var(--text)}.play .round svg{width:28px;height:28px}
 .big{min-height:64px;border-radius:999px;background:var(--lit);color:var(--on-lit);font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px}
 .big svg{fill:currentColor}
+.big.wait{background:#ffffff14;color:var(--soft);opacity:1;cursor:default}
+.spin{width:20px;height:20px;flex:none;border-radius:50%;border:3px solid #ffffff2e;border-top-color:var(--lit);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.tile.wait{background:#ffffff0d;border-color:transparent;animation:wait 1.4s ease-in-out infinite alternate}
+@keyframes wait{to{opacity:.45}}
 #vols{margin-top:14px}#vols label{display:block}#vols span{display:flex;justify-content:space-between;gap:12px;padding-top:10px;font-weight:600;font-size:16px;color:var(--soft)}#vols span b{min-width:0;font-weight:600;overflow-wrap:anywhere}#vols .off{opacity:.5}
 input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:none;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:99px;background:linear-gradient(var(--lit),var(--lit)) 0/var(--v,0%) 100% no-repeat,#ffffff24}
@@ -128,8 +133,8 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 {
 const ICON=/*ICONS*/{};
 const NL=!(navigator.language||'nl').toLowerCase().startsWith('en');
-const T=NL?{off:'Uit',ready:'Kies een zender',tapOn:'Tik op een zender om te beginnen',play:'Afspelen',pause:'Pauze',on:'Zet aan',turnOff:'Zet uit',quieter:'Zachter',louder:'Harder',volume:'Volume',stations:'Zenders',edit:'Zenders wijzigen',done:'Klaar met wijzigen',empty:'Zender kiezen',rooms:'Speakers',here:'Deze speaker',open:'Tik om te bedienen',gone:'Niet bereikbaar',joined:'Speelt mee',together:'Overal afspelen',apart:'Weer apart afspelen',find:'Zender zoeken',search:'Zoek',ph:'Bijvoorbeeld NPO Radio 2',none:'Niets gevonden. Probeer een andere naam.',busy:'Zoeken...',offline:'Geen verbinding met de speaker.',fail:'Dat lukte niet. Probeer het nog eens.',keep:'Bewaren',where:'Op welke knop?',close:'Sluiten',saved:n=>`Bewaard op knop ${n}`,replace:'Andere zender kiezen',remove:'Weghalen',removed:n=>`Knop ${n} is leeg`,free:'Leeg',bt:'Bluetooth',aux:'Kabel (AUX)',more:'Meer instellingen (wekker, Spotify, updates)',fresh:'Nieuw scherm klaar. Bijwerken',freshing:'Bijwerken...',ver:'Over dit scherm',made:d=>`Dit scherm is van ${d}.`,newest:'Je hebt het nieuwste scherm.',noNet:'Kon niet kijken of er iets nieuws is.',program:'Er is een nieuw scherm, maar daarvoor is eerst een nieuwe installer nodig.',prev:'Vorige scherm terugzetten',partly:n=>`Niet gelukt op ${n}. Probeer het zo nog eens.`,demo:'Voorbeeld met verzonnen speakers en een korte zenderlijst. Er klinkt geen geluid.'}
-:{off:'Off',ready:'Choose a station',tapOn:'Tap a station to begin',play:'Play',pause:'Pause',on:'Switch on',turnOff:'Switch off',quieter:'Quieter',louder:'Louder',volume:'Volume',stations:'Stations',edit:'Change stations',done:'Done changing',empty:'Choose a station',rooms:'Speakers',here:'This speaker',open:'Tap to control',gone:'Not reachable',joined:'Playing along',together:'Play everywhere',apart:'Play separately again',find:'Find a station',search:'Search',ph:'For example Classic FM',none:'Nothing found. Try another name.',busy:'Searching...',offline:'No connection with the speaker.',fail:'That did not work. Please try again.',keep:'Save',where:'On which button?',close:'Close',saved:n=>`Saved on button ${n}`,replace:'Choose another station',remove:'Remove',removed:n=>`Button ${n} is empty`,free:'Empty',bt:'Bluetooth',aux:'Cable (AUX)',more:'More settings (alarm, Spotify, updates)',fresh:'New screen ready. Update',freshing:'Updating...',ver:'About this screen',made:d=>`This screen is from ${d}.`,newest:'You have the newest screen.',noNet:'Could not check for a new screen.',program:'There is a new screen, but it needs a new installer first.',prev:'Put the previous screen back',partly:n=>`Did not work on ${n}. Please try again in a moment.`,demo:'Example with made-up speakers and a short station list. There is no sound.'};
+const T=NL?{off:'Uit',ready:'Kies een zender',tapOn:'Tik op een zender om te beginnen',play:'Afspelen',pause:'Pauze',on:'Zet aan',turnOff:'Zet uit',quieter:'Zachter',louder:'Harder',volume:'Volume',stations:'Zenders',edit:'Zenders wijzigen',done:'Klaar met wijzigen',empty:'Zender kiezen',rooms:'Speakers',here:'Deze speaker',open:'Tik om te bedienen',gone:'Niet bereikbaar',joined:'Speelt mee',together:'Overal afspelen',apart:'Weer apart afspelen',find:'Zender zoeken',search:'Zoek',ph:'Bijvoorbeeld NPO Radio 2',none:'Niets gevonden. Probeer een andere naam.',busy:'Zoeken...',offline:'Geen verbinding met de speaker.',wait:'Verbinden...',moment:'Even geduld',hello:'De speaker zoeken',fail:'Dat lukte niet. Probeer het nog eens.',keep:'Bewaren',where:'Op welke knop?',close:'Sluiten',saved:n=>`Bewaard op knop ${n}`,replace:'Andere zender kiezen',remove:'Weghalen',removed:n=>`Knop ${n} is leeg`,free:'Leeg',bt:'Bluetooth',aux:'Kabel (AUX)',more:'Meer instellingen (wekker, Spotify, updates)',fresh:'Nieuw scherm klaar. Bijwerken',freshing:'Bijwerken...',ver:'Over dit scherm',made:d=>`Dit scherm is van ${d}.`,newest:'Je hebt het nieuwste scherm.',noNet:'Kon niet kijken of er iets nieuws is.',program:'Er is een nieuw scherm, maar daarvoor is eerst een nieuwe installer nodig.',prev:'Vorige scherm terugzetten',partly:n=>`Niet gelukt op ${n}. Probeer het zo nog eens.`,demo:'Voorbeeld met verzonnen speakers en een korte zenderlijst. Er klinkt geen geluid.'}
+:{off:'Off',ready:'Choose a station',tapOn:'Tap a station to begin',play:'Play',pause:'Pause',on:'Switch on',turnOff:'Switch off',quieter:'Quieter',louder:'Louder',volume:'Volume',stations:'Stations',edit:'Change stations',done:'Done changing',empty:'Choose a station',rooms:'Speakers',here:'This speaker',open:'Tap to control',gone:'Not reachable',joined:'Playing along',together:'Play everywhere',apart:'Play separately again',find:'Find a station',search:'Search',ph:'For example Classic FM',none:'Nothing found. Try another name.',busy:'Searching...',offline:'No connection with the speaker.',wait:'Connecting...',moment:'One moment',hello:'Looking for the speaker',fail:'That did not work. Please try again.',keep:'Save',where:'On which button?',close:'Close',saved:n=>`Saved on button ${n}`,replace:'Choose another station',remove:'Remove',removed:n=>`Button ${n} is empty`,free:'Empty',bt:'Bluetooth',aux:'Cable (AUX)',more:'More settings (alarm, Spotify, updates)',fresh:'New screen ready. Update',freshing:'Updating...',ver:'About this screen',made:d=>`This screen is from ${d}.`,newest:'You have the newest screen.',noNet:'Could not check for a new screen.',program:'There is a new screen, but it needs a new installer first.',prev:'Put the previous screen back',partly:n=>`Did not work on ${n}. Please try again in a moment.`,demo:'Example with made-up speakers and a short station list. There is no sound.'};
 /* The tile colours; yellow carries black text. */
 const TINT=[['#1b74d5','#0357b1'],['#d53c45','#b0182d'],['#1d6746','#004b2d'],['#fedb86','#f5c542',1],['#8644c1','#6923a2'],['#138282','#006565']];
 const $=i=>document.getElementById(i);
@@ -177,7 +182,7 @@ function pretend(){
 }
 
 /* ---- state ---- */
-let me={},np={},song='',vols={},keys=[],peers=[],zone=null,edit=false,busy=0,hold={},wanted=0,misses=0,lost=false,zhold=0,settle=0;
+let me={},np={},song='',vols={},keys=[],peers=[],zone=null,edit=false,busy=0,hold={},wanted=0,misses=0,lost=false,met=false,zhold=0,settle=0;
 const isOn=()=>!!np.source&&np.source!=='STANDBY';
 const playing=()=>isOn()&&!['PAUSE_STATE','STOP_STATE'].includes(np.playStatus);
 const inGroup=p=>!!zone&&zone.some(m=>!m.isSelf&&((p.deviceID&&m.deviceID===p.deviceID)||(p.ip&&m.ip===p.ip)));
@@ -196,7 +201,7 @@ async function look(all){
     for(const x of[v&&{ip:'me',volume:v.value},...(Array.isArray(o)?o:[])])if(x&&!(hold[x.ip]>Date.now()))vols[x.ip]=x.volume;
     song=t?.title||'';
     if(all){if(more[0])keys=Array.isArray(more[0])?more[0]:Object.values(more[0]);if(more[1])peers=more[1];if(more[2]&&Date.now()>zhold)zone=more[2].grouped?more[2].members||[]:[]}
-    lost=false;misses=0;
+    lost=false;met=true;misses=0;
   }catch{lost=++misses>1} /* one missed answer is no news */
   draw();
 }
@@ -212,14 +217,17 @@ function tick(){const d=new Date(),l=NL?'nl-NL':'en-GB';$('clock').textContent=d
 const wave=()=>el('span','wave',el('i'),el('i'),el('i'));
 function draw(){
   const on=isOn(),p=playing(),name=np.source==='BLUETOOTH'?T.bt:np.source==='AUX'?T.aux:key(+np.presetSlot)?.name||np.station||np.itemName||np.title||'';
-  $('title').textContent=lost?T.offline:!on?T.off:name||T.ready;
-  $('line').textContent=lost?'':!on?T.tapOn:song||[np.artist,np.title!==name&&np.title].filter(Boolean).join(' - ');
+  const wait=!met||lost; /* no contact yet, or lost it: it keeps trying by itself */
+  $('title').textContent=lost?T.offline:wait?T.moment:!on?T.off:name||T.ready;
+  $('line').textContent=lost?'':wait?T.hello:!on?T.tapOn:song||[np.artist,np.title!==name&&np.title].filter(Boolean).join(' - ');
   label($('power'),'power',on?T.turnOff:T.on);$('power').classList.toggle('on',on);
-  $('pause').replaceChildren(ic(p?'pause':'play'),p?T.pause:T.play);
-  for(const i of['down','up'])$(i).disabled=!on;
-  sliders(on);
+  if(!wait||!$('pause').classList.contains('wait'))$('pause').replaceChildren(...(wait?[el('span','spin'),T.wait]:[ic(p?'pause':'play'),p?T.pause:T.play]));
+  $('pause').classList.toggle('wait',wait);$('pause').setAttribute('aria-busy',wait);
+  for(const i of['down','up'])$(i).disabled=!on||wait;
+  for(const i of['pause','power','edit'])$(i).disabled=wait;
+  sliders(on&&!wait);
   $('edit').classList.toggle('on',edit);label($('edit'),edit?'check':'pencil',edit?T.done:T.edit);
-  $('stations').replaceChildren(...[1,2,3,4,5,6].map(n=>stationTile(n,key(n),p&&+np.presetSlot===n)));
+  $('stations').replaceChildren(...[1,2,3,4,5,6].map(n=>met?stationTile(n,key(n),p&&+np.presetSlot===n):el('div','tile wait')));
   $('rooms').hidden=!peers.length;
   const mine=el('button','tile on',el('span','tile-top',ic('speaker'),p?wave():null),el('b','',me.friendlyName||T.here),el('small','',T.here));mine.setAttribute('aria-current','true');
   $('speakers').replaceChildren(mine,...peers.map(r=>{const g=inGroup(r),t=el('button','tile'+(g?' on':''),el('span','tile-top',ic('speaker'),g&&p?wave():null),el('b','',r.name),el('small','',r.reachable===false?T.gone:g?T.joined:T.open));
