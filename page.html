@@ -43,7 +43,7 @@ h2{font-size:22px;font-weight:600;letter-spacing:-.3px}.head h2{flex:1;min-width
 .now{margin-top:28px;padding:22px;border-radius:28px;background:linear-gradient(150deg,var(--c1,#fff0),#fff0 75%),#ffffff14}
 .now-top{display:flex;gap:14px;align-items:center}
 .now h1{flex:1;min-width:0;font-size:25px;font-weight:700;line-height:1.2;letter-spacing:-.4px}
-.art{width:68px;height:68px;flex:none;border-radius:18px;background:#ffffff1a;color:var(--soft);display:grid;place-items:center;overflow:hidden}.art svg{width:30px;height:30px}
+.art{width:68px;height:68px;flex:none;border-radius:18px;background:#ffffff1a;color:var(--soft);display:grid;place-items:center;overflow:hidden}.art svg{width:30px;height:30px}.art .spin{width:32px;height:32px}
 .art .logo{width:100%;height:100%;border-radius:0;padding:5px}
 .song{margin-top:16px;min-height:55px}#track{font-size:21px;font-weight:700;line-height:1.35;letter-spacing:-.2px}#line{color:#dfe3ea;line-height:1.5}
 /* one line; what does not fit glides by, round and round */
@@ -170,11 +170,46 @@ button.line:active,.line button.grow:active{transform:none}.line svg{color:var(-
 <div hidden><div id="finder"><form class="search" id="find"><span id="mag"></span><input id="q" type="search" autocomplete="off" enterkeyhint="search"><button id="go"></button></form><div id="results" aria-live="polite"></div></div></div>
 <div id="layers"></div><div id="sheet"></div><div class="toast" id="toast" role="status"></div>
 <script>
+/* ---- the six stations are the same on every speaker ----
+   A page may only talk to its own speaker. So the page of one speaker opens the page of the other in a hidden
+   frame (#samen), hands it the stations, and that page puts them on its own speaker. */
+const HOME=/^(\d+\.){3}\d+$|\.local$/,LAN=/^http:\/\/((10|127|192\.168|172\.(1[6-9]|2\d|3[01])|169\.254)(\.\d+){2,3}|[\w-]+\.local)(:\d+)?$/;
+const Six={
+  async api(path,method='GET',body){
+    const r=await fetch(path,{method,cache:'no-store',headers:body?{'Content-Type':'application/json'}:{},body:body&&JSON.stringify(body)}),t=await r.text();
+    if(!r.ok)throw Object.assign(new Error(t||r.status),{status:r.status});try{return JSON.parse(t)}catch{return null}
+  },
+  async read(){const l=await Six.api('/api/presets');return Object.values(l||{}).filter(p=>p.slot>0&&p.slot<7&&p.name).sort((a,b)=>a.slot-b.slot)},
+  who:p=>p.stream_url||p.uri||p.name,
+  sign:l=>JSON.stringify(l.map(p=>[+p.slot,p.type||'',p.name,p.stream_url||'',p.uri||''])),
+  /* Makes this speaker's six buttons equal to `set`; its alarms and its light follow a station that moved. */
+  async write(set){
+    const before=await Six.read(),moved={},soft=(...a)=>Six.api(...a).catch(()=>null),[np,zone]=await Promise.all([soft('/api/nowplaying'),soft('/api/box/zone/volume')]);
+    for(const b of before){const w=set.find(p=>Six.who(p)===Six.who(b));if(w&&+w.slot!==+b.slot)moved[b.slot]=+w.slot}
+    for(const b of before)if(!set.some(p=>+p.slot===+b.slot))await Six.api('/api/presets/'+b.slot,'DELETE');
+    const news=set.filter(p=>{const b=before.find(b=>+b.slot===+p.slot);return!b||Six.sign([b])!==Six.sign([p])});
+    if(news.length)await Six.api('/api/presets','PUT',news);
+    const d=await soft('/api/alarms');
+    if(d?.alarms?.some(a=>moved[a.slot])){for(const a of d.alarms)a.slot=moved[a.slot]||a.slot;await soft('/api/alarms','PUT',{zone:d.zone||'Europe/Amsterdam',alarms:d.alarms,skipDates:d.skipDates||[],rev:d.rev})}
+    if(np?.playStatus==='PLAY_STATE'&&moved[np.presetSlot]&&!zone?.grouped)await soft('/api/play/'+moved[np.presetSlot],'POST');
+    return Six.read();
+  },
+  /* The hidden page: does what the page around it asks, for pages from this home only. */
+  async help(){
+    addEventListener('message',async e=>{
+      if(e.source!==parent||!LAN.test(e.origin)||!['read','write'].includes(e.data?.job))return;
+      const{id,job,set}=e.data;let a;try{a={id,value:await Six[job](set)}}catch(x){a={id,error:x.status||1}}
+      parent.postMessage(a,e.origin);
+    });
+    parent.postMessage({ready:true},'*');
+    const P='/api/music/page',m=await Six.api(P).catch(()=>null);if(m?.proven===false)Six.api(`${P}?do=proven&version=${m.version}`,'POST').catch(()=>{});
+  }
+};
 /* Inside Reborn's settings (a frame of ours), the link to another speaker must show Reborn there too, not this screen again. */
-if(self!==top&&/^(\d+\.){3}\d+$|\.local$/.test(location.hostname))location.replace('/reborn'+location.hash);
+if(self!==top&&HOME.test(location.hostname)){if(location.hash==='#samen')Six.help();else location.replace('/reborn'+location.hash)}
 else{
 const ICON=/*ICONS*/{};
-const T={off:'Uit',ready:'Kies een zender',tapOn:'Tik op een zender om te beginnen',play:'Afspelen',pause:'Pauze',on:'Zet aan',turnOff:'Zet uit',quieter:'Zachter',louder:'Harder',volume:'Volume',stations:'Zenders',edit:'Zenders wijzigen',done:'Klaar met wijzigen',empty:'Zender kiezen',rooms:'Speakers',here:'Deze speaker',open:'Tik om te bedienen',gone:'Niet bereikbaar',joined:'Speelt mee',together:'Overal afspelen',apart:'Weer apart afspelen',find:'Zender zoeken',findFor:n=>`Zender voor knop ${n}`,move:'Verplaatsen',moveTo:'Naar welke knop?',hint:'Tik op een zender om hem te wijzigen. Houd hem vast en sleep hem om te ruilen.',search:'Zoek',ph:'Bijvoorbeeld NPO Radio 2',none:'Niets gevonden. Probeer een andere naam.',busy:'Zoeken...',offline:'Geen verbinding met de speaker.',wait:'Verbinden...',moment:'Even geduld',hello:'De speaker zoeken',live:'Live radio',fail:'Dat lukte niet. Probeer het nog eens.',keep:'Bewaren',where:'Op welke knop?',close:'Sluiten',saved:n=>`Bewaard op knop ${n}`,notSaved:n=>`Bewaren op knop ${n} lukte niet. Probeer het nog eens.`,saving:'Bewaren...',replace:'Andere zender kiezen',remove:'Weghalen',removed:n=>`Knop ${n} is leeg`,free:'Leeg',bt:'Bluetooth',aux:'Kabel (AUX)',more:'Meer instellingen',moreSub:'Spotify, wifi en al het andere. Gebruik daar niet de knop voor updates: die haalt dit scherm weg.',settings:'Instellingen',back:'Terug',
+const T={off:'Uit',ready:'Kies een zender',tapOn:'Tik op een zender om te beginnen',play:'Afspelen',pause:'Pauze',on:'Zet aan',turnOff:'Zet uit',quieter:'Zachter',louder:'Harder',volume:'Volume',stations:'Zenders',edit:'Zenders wijzigen',done:'Klaar met wijzigen',empty:'Zender kiezen',rooms:'Speakers',here:'Deze speaker',open:'Tik om te bedienen',gone:'Niet bereikbaar',joined:'Speelt mee',together:'Overal afspelen',apart:'Weer apart afspelen',starting:'Laden...',noStart:n=>`${n} start niet. Probeer het nog eens of kies een andere zender.`,popular:'Populair in Nederland',same:'Overal dezelfde zenders',sameWhich:'Kies welke zenders op alle speakers komen. De andere worden vervangen.',like:n=>`Zoals op ${n}`,notYet:n=>`${n} heeft de nieuwe zenders nog niet. Dat volgt vanzelf.`,find:'Zender zoeken',findFor:n=>`Zender voor knop ${n}`,move:'Verplaatsen',moveTo:'Naar welke knop?',hint:'Tik op een zender om hem te wijzigen. Houd hem vast en sleep hem om te ruilen.',search:'Zoek',ph:'Bijvoorbeeld NPO Radio 2',none:'Niets gevonden. Probeer een andere naam.',busy:'Zoeken...',offline:'Geen verbinding met de speaker.',wait:'Verbinden...',moment:'Even geduld',hello:'De speaker zoeken',live:'Live radio',fail:'Dat lukte niet. Probeer het nog eens.',keep:'Bewaren',where:'Op welke knop?',close:'Sluiten',saved:n=>`Bewaard op knop ${n}`,notSaved:n=>`Bewaren op knop ${n} lukte niet. Probeer het nog eens.`,saving:'Bewaren...',replace:'Andere zender kiezen',remove:'Weghalen',removed:n=>`Knop ${n} is leeg`,free:'Leeg',bt:'Bluetooth',aux:'Kabel (AUX)',more:'Meer instellingen',moreSub:'Spotify, wifi en al het andere. Gebruik daar niet de knop voor updates: die haalt dit scherm weg.',settings:'Instellingen',back:'Terug',
  sleep:'Slaaptimer',sleepOff:'Uit',sleepAt:t=>`Gaat uit om ${t}`,sleepNone:'De muziek stopt vanzelf na',min:n=>`${n} min`,alarms:'Wekker',addAlarm:'Wekker toevoegen',newAlarm:'Nieuwe wekker',changeAlarm:'Wekker wijzigen',days:'Dagen',station:'Zender',every:'Elke dag',work:'Werkdagen',weekend:'Weekend',asIs:'Zoals het staat',autoOff:n=>`Gaat na ${n} minuten vanzelf weer uit.`,offAt:t=>`Gaat om ${t} vanzelf weer uit.`,noKeys:'Bewaar eerst een zender op een knop. Daarna kun je hem als wekker kiezen.',noKey:'Op die knop staat geen zender meer. Kies een andere zender.',noClock:'De speaker weet nog niet hoe laat het is. De wekker gaat pas af als dat goed staat.',pickDay:'Kies minstens een dag.',
  sound:'Geluid',bass:'Lage tonen',normal:'Normaal',limit:'Hoogste volume',noLimit:'Geen grens',speaker:'Speaker',name:'Naam',nightClock:'Klok tonen als hij uit staat',restart:'Opnieuw opstarten',restartSure:'De muziek stopt. Na een paar minuten doet de speaker het weer. Laat de stekker erin zitten.',restarting:'De speaker start opnieuw op.',screen:'Scherm',verSub:'Versie, bijwerken en vorige scherm',key:n=>`Knop ${n}`,fresh:'Nieuw scherm klaar. Bijwerken',freshing:'Bijwerken...',ver:'Over dit scherm',made:d=>`Dit scherm is van ${d}.`,newest:'Je hebt het nieuwste scherm.',noNet:'Kon niet kijken of er iets nieuws is.',program:'Er is een nieuw scherm, maar daarvoor is eerst een nieuw installatieprogramma nodig.',prev:'Vorige scherm terugzetten',partly:n=>`Niet gelukt op ${n}. Probeer het zo nog eens.`,demo:'Voorbeeld met verzonnen speakers en een korte zenderlijst. Er klinkt geen geluid.'};
 /* The tile colours; yellow carries black text. */
@@ -233,7 +268,7 @@ function pretend(){
 }
 
 /* ---- state ---- */
-let me={},np={},song='',vols={},keys=[],peers=[],zone=null,edit=false,busy=0,hold={},wanted=0,misses=0,lost=false,met=false,zhold=0,settle=0,acts=0,tuned=null;
+let me={},np={},song='',vols={},keys=[],peers=[],zone=null,edit=false,busy=0,hold={},wanted=0,misses=0,lost=false,met=false,zhold=0,settle=0,acts=0,tuned=null,starting=null;
 const isOn=()=>!!np.source&&np.source!=='STANDBY';
 const playing=()=>isOn()&&!['PAUSE_STATE','STOP_STATE'].includes(np.playStatus);
 const inGroup=p=>!!zone&&zone.some(m=>!m.isSelf&&((p.deviceID&&m.deviceID===p.deviceID)||(p.ip&&m.ip===p.ip)));
@@ -248,7 +283,7 @@ async function look(all){
   try{
     const seen=await call('/api/nowplaying')||{};
     if(busy)return;
-    if(Date.now()>settle){np=seen;if(np.source==='UPNP'&&!+np.presetSlot&&!np.station&&!np.itemName&&!np.title)np.station=((await quiet('/api/recent'))||[]).slice(-1)[0]?.cardName}
+    if(!starting&&Date.now()>settle){np=seen;if(np.source==='UPNP'&&!+np.presetSlot&&!np.station&&!np.itemName&&!np.title)np.station=((await quiet('/api/recent'))||[]).slice(-1)[0]?.cardName}
     const[v,o,t,...more]=await Promise.all([quiet('/api/box/volume'),peers.length||all?quiet('/api/music/volumes'):null,playing()&&!['BLUETOOTH','AUX'].includes(np.source)&&relayed(np.location)?quiet('/api/stream/title'):null,...(all?[quiet('/api/presets'),quiet('/api/peers'),quiet('/api/box/zone/volume')]:[])]);
     if(busy)return;
     for(const x of[v&&{ip:'me',volume:v.value},...(Array.isArray(o)?o:[])])if(x&&!(hold[x.ip]>Date.now()))vols[x.ip]=x.volume;
@@ -259,7 +294,7 @@ async function look(all){
   draw();
 }
 async function act(first,...a){
-  busy++;acts++;first?.();draw();
+  busy++;acts++;starting=null;first?.();draw();
   try{await call(...a);settle=Date.now()+2600;return true} /* the speaker reports its old state for up to 2 s */
   catch(e){console.warn(e);settle=0;toast(e.status?T.fail:T.offline);return false}
   finally{busy--;setTimeout(()=>look(true),settle?2700:300)}
@@ -295,26 +330,41 @@ const widths=new ResizeObserver(l=>{for(const{target:b}of l)if(b.text&&Math.abs(
 for(const b of document.querySelectorAll('.glide'))widths.observe(b);
 document.fonts?.ready.then(()=>document.querySelectorAll('.glide').forEach(b=>b.text&&lay(b)));
 
+/* A station: the loader stays until the speaker itself says that it plays this one. */
+const plays=(s,go)=>s?.playStatus==='PLAY_STATE'&&(go.n?+s.presetSlot===go.n:[s.station,s.itemName,s.title].some(x=>x?.trim()===go.name)||(s.location||'').includes(b64(go.url))||(!!s.location&&!!go.was&&s.location!==go.was));
+async function start(go,path,body){
+  const gone=()=>starting!==go;go.was=np.location;
+  if(!await act(()=>{starting=go;np={source:'UPNP',playStatus:'BUFFERING_STATE',presetSlot:go.n||0,station:go.name};song=''},path,'POST',body)){if(!gone()){starting=null;look()}return false}
+  for(const end=Date.now()+25000;!gone();){
+    const s=await quiet('/api/nowplaying');if(gone())break;
+    if(plays(s,go)){np=s;if(!go.n&&!np.station)np.station=go.name;starting=null;settle=0;draw();look();return true}
+    if(Date.now()>end){starting=null;settle=0;if(s?.playStatus!=='PLAY_STATE')toast(T.noStart(go.name));look();break}
+    await new Promise(r=>setTimeout(r,600));
+  }
+  return false;
+}
+const playKey=(n,name)=>start({n,name},'/api/play/'+n);
+
 /* ---- drawing ---- */
 function tick(){const d=new Date();$('clock').textContent=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});const s=d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'});$('day').textContent=s[0].toUpperCase()+s.slice(1)}
 const wave=()=>el('span','wave',el('i'),el('i'),el('i'));
 function draw(){
   const on=isOn(),p=playing(),name=np.source==='BLUETOOTH'?T.bt:np.source==='AUX'?T.aux:key(+np.presetSlot)?.name||np.station||np.itemName||np.title||'';
   const wait=!met||lost; /* no contact yet, or lost it: it keeps trying by itself */
-  const on1=on&&!wait,[top,sub]=on1?songOf(name):['',''];
+  const on1=on&&!wait,[top,sub]=on1&&!starting?songOf(name):['',''];
   glide($('title'),lost?T.offline:wait?T.moment:!on?T.off:name||T.ready,!on1);
-  glide($('track'),top);glide($('line'),lost?'':wait?T.hello:!on?T.tapOn:sub||(top||!name||np.source==='BLUETOOTH'||np.source==='AUX'?'':T.live),!on1);
-  const mineKey=on1&&key(+np.presetSlot),st=mineKey||(on1&&tuned?.name.trim()===name?tuned:null),g=st&&logo(st,!!mineKey,draw),face=g?g.src:np.source==='BLUETOOTH'?'bluetooth':'music';
-  if($('art').face!==face){$('art').face=face;$('art').replaceChildren(g?picture(g):ic(face))}
+  glide($('track'),top);glide($('line'),lost?'':wait?T.hello:!on?T.tapOn:starting?T.starting:sub||(top||!name||np.source==='BLUETOOTH'||np.source==='AUX'?'':T.live),!on1);
+  const mineKey=on1&&key(+np.presetSlot),st=mineKey||(on1&&tuned?.name.trim()===name?tuned:null),g=st&&logo(st,!!mineKey,draw),face=starting?'load':g?g.src:np.source==='BLUETOOTH'?'bluetooth':'music';
+  if($('art').face!==face){$('art').face=face;$('art').replaceChildren(starting?spin():g?picture(g):ic(face))}
   document.querySelector('.now').style.setProperty('--c1',mineKey&&g?.c?g.c[0]+'59':'#fff0');
   label($('power'),'power',on?T.turnOff:T.on);$('power').classList.toggle('on',on);
-  $('pause').replaceChildren(...(wait?[spin(),T.wait]:[ic(p?'pause':'play'),p?T.pause:T.play]));
-  $('pause').classList.toggle('wait',wait);$('pause').setAttribute('aria-busy',wait);
+  $('pause').replaceChildren(...(wait?[spin(),T.wait]:[ic(p||starting?'pause':'play'),p||starting?T.pause:T.play]));
+  $('pause').classList.toggle('wait',wait);$('pause').setAttribute('aria-busy',wait||!!starting);
   for(const i of['down','up'])$(i).disabled=!on||wait;
   for(const i of['pause','power','edit','seek'])$(i).disabled=wait;$('hint').hidden=!edit;
   sliders(on&&!wait);
   $('edit').classList.toggle('on',edit);label($('edit'),edit?'check':'pencil',edit?T.done:T.edit);
-  if(!press&&Date.now()>calm)paintStations([1,2,3,4,5,6].map(n=>met?stationTile(n,key(n),p&&+np.presetSlot===n):el('div','tile wait')));
+  if(!press&&Date.now()>calm)paintStations([1,2,3,4,5,6].map(n=>met?stationTile(n,key(n),p&&!starting&&+np.presetSlot===n):el('div','tile wait')));
   $('rooms').hidden=!peers.length;
   const mine=el('button','tile on',el('span','tile-top',ic('speaker'),p?wave():null),el('b','',me.friendlyName||T.here),el('small','',T.here));mine.setAttribute('aria-current','true');
   $('speakers').replaceChildren(mine,...peers.map(r=>{const g=inGroup(r),t=el('button','tile'+(g?' on':''),el('span','tile-top',ic('speaker'),g&&p?wave():null),el('b','',r.name),el('small','',r.reachable===false?T.gone:g?T.joined:T.open));
@@ -326,11 +376,11 @@ function draw(){
 let drawn='';
 function paintStations(l){const now=l.map(t=>t.outerHTML).join('');if(now!==drawn||ST.childElementCount!==l.length){drawn=now;ST.replaceChildren(...l)}}
 function stationTile(n,k,live){
-  const g=k&&logo(k,true,draw),c=g?.c||TINT[n-1],i=k?.saving?spin():!k?ic('plus'):edit?ic('pencil'):live?wave():null;
+  const g=k&&logo(k,true,draw),c=g?.c||TINT[n-1],i=k?.saving||(k&&starting?.n===n)?spin():!k?ic('plus'):edit?ic('pencil'):live?wave():null;
   const t=el('button','tile'+(!k?' add':live?' on':' tint'+(c[2]?' ink':'')),el('span','tile-top',String(n),el('span','right',i,g?picture(g):null)),el('b','',k?k.name:T.empty));
   t.style.cssText=`--c1:${c[0]};--c2:${c[1]}`;
-  if(k?.saving){t.setAttribute('aria-busy',true);t.setAttribute('aria-label',`${k.name}. ${T.saving}`)}
-  t.onclick=()=>k?.saving?0:!k?find(n):edit?change(n,k):act(()=>{np={source:'UPNP',playStatus:'PLAY_STATE',presetSlot:n};song=''},'/api/play/'+n,'POST');
+  if(k?.saving||(k&&starting?.n===n)){t.setAttribute('aria-busy',true);t.setAttribute('aria-label',`${k.name}. ${k.saving?T.saving:T.starting}`)}
+  t.onclick=()=>k?.saving?0:!k?find(n):edit?change(n,k):playKey(n,k.name);
   return t;
 }
 let tt;function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),3200)}
@@ -360,7 +410,7 @@ addEventListener('popstate',e=>{
   const n=e.state?.layers||0;while(layers.length>n)drop();
 });
 const pill=(t,f,c='')=>{const b=el('button','pill '+c,t);b.onclick=f;return b};
-function change(n,k){sheet(k.name,pill(T.replace,()=>{shut();find(n)}),pill(T.move,()=>choose(T.moveTo,to=>swap(n,to),n)),pill(T.remove,async()=>{shut();if(await act(()=>{keys=keys.filter(x=>+x.slot!==n)},'/api/presets/'+n,'DELETE'))toast(T.removed(n))},'danger'))}
+function change(n,k){sheet(k.name,pill(T.replace,()=>{shut();find(n)}),pill(T.move,()=>choose(T.moveTo,to=>swap(n,to),n)),pill(T.remove,async()=>{shut();if(await act(()=>{keys=keys.filter(x=>+x.slot!==n)},'/api/presets/'+n,'DELETE')){toast(T.removed(n));changed()}},'danger'))}
 function choose(title,f,not){
   const g=el('div','tiles');
   for(let n=1;n<7;n++){const k=key(n),t=stationTile(n,k,false);t.querySelector('b').textContent=k?k.name:T.free;t.disabled=!!k?.saving||n===not;t.onclick=()=>{shut();f(n)};g.append(t)}
@@ -372,7 +422,7 @@ const listOf=x=>Array.isArray(x)?x:Object.values(x||{});
 function later(slots,job,good,bad,light){
   const mine=slots.map(n=>pending.get(n));draw();
   queue=queue.then(async()=>{
-    try{await job();const now=await quiet('/api/presets');if(now)keys=listOf(now);if(good)toast(good);if(light)relight(light)}
+    try{await job();const now=await quiet('/api/presets');if(now)keys=listOf(now);if(good)toast(good);if(light)relight(light);changed()}
     catch(e){console.warn(e);if(settle===Infinity)settle=0;toast(e.status?bad:T.offline)}
     slots.forEach((n,i)=>{if(pending.get(n)===mine[i])pending.delete(n)});
     draw();
@@ -421,6 +471,58 @@ function swap(from,to){
     if(y)await call('/api/presets','PUT',[{...x,slot:to},{...y,slot:from}]);else await call('/api/box/preset-move','POST',{from,to});
     await follow(y?{[from]:to,[to]:from}:{[from]:to});
   },'',T.fail,light);
+}
+/* ---- every speaker the same six ----
+   `shared`: the stations this phone last saw equal on both. Whoever still has those did not change; the other one wins.
+   `owed`: a speaker that still has to get a change made here, because it was away. Both changed? Then we ask. */
+const memo=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'{}');localStorage.setItem(k,JSON.stringify(v))}catch{}return v||{}};
+const idOf=r=>r.deviceID||r.ip,others=()=>demo?[]:peers.filter(r=>r.reachable!==false&&/^http:/.test(r.url));
+let equalizing=false,anew=false,loud=false,asked=false;
+function changed(){
+  if(demo)return;const shared=memo('shared'),owed=memo('owed');
+  for(const r of peers)if(shared[idOf(r)]!==undefined)owed[idOf(r)]=1;
+  memo('owed',owed);loud=true;equal();
+}
+async function onPageOf(r,f){
+  const u=new URL(r.url),frame=el('iframe'),wait=new Map();let n=0,ready;
+  const got=new Promise((ok,no)=>{ready=ok;setTimeout(()=>no(new Error('no answer')),12000)}),hear=e=>{
+    if(e.source!==frame.contentWindow||e.origin!==u.origin)return;
+    if(e.data?.ready)return ready();const w=wait.get(e.data?.id);if(w){wait.delete(e.data.id);e.data.error?w[1](Object.assign(new Error('refused'),{status:e.data.error})):w[0](e.data.value)}
+  };
+  addEventListener('message',hear);frame.hidden=true;frame.src=u.origin+'/#samen';document.body.append(frame);
+  try{await got;return await f((job,set)=>new Promise((ok,no)=>{const id=++n;wait.set(id,[ok,no]);setTimeout(()=>no(new Error('no answer')),60000);frame.contentWindow.postMessage({id,job,set},u.origin)}))}
+  finally{removeEventListener('message',hear);frame.remove()}
+}
+async function equal(){
+  if(demo||!met)return;if(equalizing){anew=true;return}equalizing=true;
+  const odd=[],late=[],tell=loud;loud=anew=false;
+  for(const r of others())try{await queue;await onPageOf(r,async ask=>{
+    const id=idOf(r),own=await Six.read(),its=await ask('read'),a=Six.sign(own),b=Six.sign(its),was=memo('shared')[id],owes=memo('owed')[id];let now=a;
+    if(pending.size){anew=true;return}
+    if(a!==b){
+      if(owes||(own.length&&(!its.length||b===was))){
+        now=Six.sign(await ask('write',own));if(now!==a)throw new Error('not equal');
+        if(own.some(p=>p.type==='spotify'))await quiet('/api/box/preset-copy','POST',{targets:[r.ip]}); /* takes the Spotify login along */
+      }else if(!own.length||a===was){now=Six.sign(await Six.write(its));anew=true;await look(true)}
+      else{odd.push({r,set:its,sign:b});return}
+    }
+    memo('shared',{...memo('shared'),[id]:now});
+    if(Six.sign(await Six.read())===now){const o=memo('owed');delete o[id];memo('owed',o)}else anew=true;
+  })}catch(e){console.warn(r.name,e);if(tell)late.push(r.name)}
+  equalizing=false;
+  if(late.length)toast(T.notYet(late.join(', ')));
+  if(odd.length)which(odd);else if(anew)equal();
+}
+async function which(odd){
+  if(asked||layers.length||$('sheet').firstChild)return;asked=true;
+  const own=await Six.read().catch(()=>null);if(!own)return;
+  const choose=async set=>{
+    shut();const ids=peers.map(idOf);
+    try{if(set){await Six.write(set);await look(true)}memo('owed',Object.fromEntries(ids.map(i=>[i,1])));loud=true;equal()}catch(e){console.warn(e);toast(T.fail)}
+  };
+  const names=l=>l.map(p=>p.name).join(', ');
+  sheet(T.same,el('p','',T.sameWhich),line(T.like(me.friendlyName||T.here),names(own),()=>choose()),
+    ...odd.filter((o,i)=>odd.findIndex(x=>x.sign===o.sign)===i).map(o=>line(T.like(o.r.name),names(o.set),()=>choose(o.set))));
 }
 /* Press and hold a station, then drag it to another button. */
 let press=null,swallow=false,calm=0; /* calm: the click after a press must still find its tile */
@@ -512,18 +614,41 @@ function shades(c){
 }
 
 /* ---- finding stations: the browser asks the public station list itself ---- */
-function find(n){wanted=n;sheet(n?T.findFor(n):T.find,FINDER).classList.add('tall');Q.focus()}
-async function stationsNamed(q){
-  if(demo)return call('/search','GET',q);
+function find(n){wanted=n;sheet(n?T.findFor(n):T.find,FINDER).classList.add('tall');Q.focus();if(Q.value.trim().length<2)suggest()}
+async function stations(o){
   for(const h of['all','de1'])try{
-    const r=await fetch(`https://${h}.api.radio-browser.info/json/stations/search?`+new URLSearchParams({name:q,limit:25,hidebroken:true,order:'clickcount',reverse:true}),{signal:limit(8000)});
-    if(r.ok)return(await r.json()).filter(s=>/^https?:/.test(s.url_resolved||s.url||''));
+    const r=await fetch(`https://${h}.api.radio-browser.info/json/stations/search?`+new URLSearchParams({hidebroken:true,order:'clickcount',reverse:true,...o}),{signal:limit(8000)});
+    if(r.ok)return(await r.json()).filter(s=>/^https?:/.test(s.url_resolved||s.url||'')&&s.name?.trim());
   }catch(e){console.warn(e)}
   throw new Error('stations');
 }
+const once=(l,f)=>{const had=new Set();return l.filter(s=>{const k=f(s);return!had.has(k)&&had.add(k)})};
+/* Dutch ones first. */
+async function stationsNamed(q){
+  if(demo)return call('/search','GET',q);
+  const[nl,all]=await Promise.allSettled([stations({name:q,countrycode:'NL',limit:20}),stations({name:q,limit:25})]);
+  if(!nl.value&&!all.value)throw all.reason;
+  const l=once([...nl.value||[],...all.value||[]],s=>s.url_resolved||s.url);
+  return[...l.filter(s=>s.countrycode==='NL'),...l.filter(s=>s.countrycode!=='NL')].slice(0,40);
+}
+/* Before anything is typed: the stations most people here know, then what else is listened to most. */
+const KNOWN=['nporadio2','nporadio1','radio538','qmusic','skyradio','radio10','radioveronica','npo3fm','nporadio5','npoklassiek','100nl','slam','kink','sublime','bnrnieuwsradio','classicnl','radionl','nposoul&jazz','funx','arrowclassicrock'];
+const plain=n=>n.toLowerCase().replace(/^\s*npo\s+radio\s+(4|3)\b.*/,(m,d)=>d==='4'?'npoklassiek':'npo3fm').replace(/\b(nederland|netherlands|hq|hd|live|aac\+?|mp3|\d+ ?k(bps|bit)?)\b/g,'').replace(/[^a-z0-9&]/g,'');
+let hits=null;
+async function popular(){
+  if(demo)return(await call('/search','GET','')).filter(s=>s.countrycode==='NL');
+  if(hits)return hits;
+  const l=once(await stations({countrycode:'NL',limit:150}),s=>plain(s.name)),at=s=>{const i=KNOWN.indexOf(plain(s.name));return i<0?99:i};
+  return hits=l.map((s,i)=>[at(s),i,s]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,30).map(x=>x[2]);
+}
+async function suggest(){
+  const mine=++turn;if(!hits)FOUND.replaceChildren(el('p','none',T.busy));
+  const l=await popular().catch(()=>[]);if(mine!==turn)return;
+  FOUND.replaceChildren(...(l.length?[el('h3','',T.popular),...l.map(found)]:[]));
+}
 let turn=0;
 FIND.onsubmit=async e=>{
-  e.preventDefault();clearTimeout(typing);const q=Q.value.trim(),mine=++turn;if(!q)return;if(!FOUND.querySelector('.row'))FOUND.replaceChildren(el('p','none',T.busy));
+  e.preventDefault();clearTimeout(typing);const q=Q.value.trim();if(!q)return;const mine=++turn;if(!FOUND.querySelector('.row')||FOUND.querySelector('h3'))FOUND.replaceChildren(el('p','none',T.busy));
   let l;try{l=await stationsNamed(q)}catch{if(mine===turn)FOUND.replaceChildren(el('p','none',T.fail));return}
   if(mine===turn)FOUND.replaceChildren(...(l.length?l.map(found):[el('p','none',T.none)]));
 };
@@ -532,7 +657,7 @@ const seen=new IntersectionObserver(l=>{for(const x of l)if(x.isIntersecting){se
 function found(s){
   const name=s.name.trim(),a=el('button','round'),b=el('button','round'),first=el('span','logo letter',(name.match(/[\p{L}\p{N}]/u)||['?'])[0].toUpperCase());label(a,'play',`${T.play}: ${name}`);label(b,'plus',`${T.keep}: ${name}`);
   a.onclick=async()=>{for(const x of FOUND.querySelectorAll('.hears')){x.classList.remove('hears');x.replaceChildren(ic('play'))}a.classList.add('hears');a.replaceChildren(spin());
-    const ok=await act(()=>{tuned=s;np={source:'UPNP',playStatus:'PLAY_STATE',station:name};song=''},'/api/play','POST',{url:s.url_resolved||s.url,title:name,icon:s.favicon||'',codec:s.codec||''});if(a.classList.contains('hears'))a.replaceChildren(ok?wave():ic('play'))};
+    tuned=s;const ok=await start({name,url:s.url_resolved||s.url},'/api/play',{url:s.url_resolved||s.url,title:name,icon:s.favicon||'',codec:s.codec||''});if(a.classList.contains('hears'))a.replaceChildren(ok?wave():ic('play'))};
   b.onclick=()=>{const n=wanted;if(n){shut();save(n,s)}else choose(T.where,n=>save(n,s))};
   const row=el('div','row',first,el('div','',el('b','',name),el('small','',[s.countrycode,s.bitrate&&s.bitrate+' kbps'].filter(Boolean).join(', '))),a,b);
   row.dress=()=>{const g=logo(s,false,row.dress,()=>row.isConnected);if(!g||!first.isConnected)return;first.replaceWith(picture(g))};
@@ -541,11 +666,11 @@ function found(s){
 
 /* ---- controls ---- */
 $('power').onclick=()=>{const on=!isOn();act(()=>{np=on?{source:'UPNP'}:{source:'STANDBY'};song=''},'/api/box/power','POST',{on})};
-$('pause').onclick=()=>{if(!isOn()){act(()=>{np={source:'UPNP'}},'/api/box/power','POST',{on:true});return}const p=playing();act(()=>{np={...np,playStatus:p?'PAUSE_STATE':'PLAY_STATE'}},p?'/api/pause':'/api/resume','POST')};
-/* One slider per speaker. 'me' is this speaker, the others go by address. */
+$('pause').onclick=()=>{if(!isOn()){act(()=>{np={source:'UPNP'}},'/api/box/power','POST',{on:true});return}const p=playing()||!!starting;act(()=>{np={...np,playStatus:p?'PAUSE_STATE':'PLAY_STATE'}},p?'/api/pause':'/api/resume','POST')};
+/* One slider; one per speaker while they play together. 'me' is this speaker, the others go by address. */
 const rows={},timers={};
 function sliders(on){
-  const list=[{ip:'me',name:me.friendlyName||T.here},...peers.filter(r=>r.ip&&r.reachable!==false)];
+  const list=[{ip:'me',name:me.friendlyName||T.here},...on&&grouped()?peers.filter(r=>r.ip&&r.reachable!==false&&inGroup(r)):[]];
   for(const ip in rows)if(!list.some(x=>x.ip===ip)){rows[ip].box.remove();delete rows[ip]}
   for(const{ip,name}of list){
     if(!rows[ip]){
@@ -569,7 +694,7 @@ const step=d=>{for(const ip of['me',...peers.filter(inGroup).map(r=>r.ip)])if(vo
 $('down').onclick=()=>step(-3);$('up').onclick=()=>step(3);
 $('edit').onclick=()=>{edit=!edit;draw()};
 let typing;
-Q.oninput=()=>{clearTimeout(typing);if(Q.value.trim().length<2){turn++;FOUND.replaceChildren();return}typing=setTimeout(()=>FIND.requestSubmit(),400)};
+Q.oninput=()=>{clearTimeout(typing);if(Q.value.trim().length<2){if(!FOUND.querySelector('h3'))suggest();return}typing=setTimeout(()=>FIND.requestSubmit(),400)};
 $('seek').onclick=()=>find(0);
 $('together').onclick=()=>grouped()?act(()=>{zone=[];zhold=Date.now()+4000},'/api/box/zone','DELETE')
   :act(()=>{zhold=Date.now()+4000;zone=[{isSelf:true},...peers.filter(r=>r.reachable!==false)]},'/api/box/zone','POST',{mode:'native',slaves:peers.filter(r=>r.reachable!==false&&r.deviceID&&r.ip).map(r=>({deviceID:r.deviceID,ip:r.ip}))});
@@ -713,13 +838,14 @@ tick();setInterval(tick,5000);draw();
   try{const v=await call('/api/agent/version');if(!v?.version)throw 0;me=v}
   catch{
     /* On a home address the speaker is only away for a moment; anywhere else this is the example. */
-    if(!/^(\d+\.){3}\d+$|\.local$/.test(location.hostname)||location.hash==='#demo'){demo=pretend();me=await call('/api/agent/version');$('demo').hidden=false}
+    if(!HOME.test(location.hostname)||location.hash==='#demo'){demo=pretend();me=await call('/api/agent/version');$('demo').hidden=false}
   }
   await look(true);let n=0;
   if(location.hash==='#instellingen'){history.replaceState(null,'',location.pathname);settings()}
   fresh();setInterval(()=>document.hidden||fresh(),36e5);
-  setInterval(async()=>{if(document.hidden)return;if(!me.version)me=await quiet('/api/agent/version')||me;look(++n%5===0)},3000);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)return;look(true);if(!$('fresh').disabled)fresh()});
+  let around='',last=0;const meet=()=>{const now=others().map(idOf).join();if(now!==around||Date.now()-last>3e5){around=now;last=Date.now();equal()}};meet();
+  setInterval(async()=>{if(document.hidden)return;if(!me.version)me=await quiet('/api/agent/version')||me;await look(++n%5===0);meet()},3000);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)return;look(true).then(()=>{if(Date.now()-last>2e4){last=0;meet()}});if(!$('fresh').disabled)fresh()});
 })();
 }
 </script>

@@ -73,10 +73,10 @@ index 0000000..4d49254
 +}
 diff --git a/internal/webui/music_page_test.go b/internal/webui/music_page_test.go
 new file mode 100644
-index 0000000..797e47b
+index 0000000..43907d3
 --- /dev/null
 +++ b/internal/webui/music_page_test.go
-@@ -0,0 +1,224 @@
+@@ -0,0 +1,238 @@
 +package webui
 +
 +import (
@@ -295,7 +295,21 @@ index 0000000..797e47b
 +		fmt.Fprintf(w, "A %s %s %d %s zone=%s bass=%d clock=%v\nB vol=%d zone=%s\n", a.source, a.play, a.vol, a.uri, a.zone, a.bass, a.clock, b.vol, b.zone)
 +	}))
 +	s.music.dir = dir + "/musicA"
-+	two := New("10.77.0.3:8888", log, WithBoxHost("10.77.0.3"), WithLastPlayPath(dir+"/last3.json"))
++	store2, err := presets.Load(dir + "/presets3.json")
++	if err != nil {
++		t.Fatal(err)
++	}
++	two := New("10.77.0.3:8888", log, WithPresets(store2), WithRecent(recent.New()), WithBoxHost("10.77.0.3"), WithLastPlayPath(dir+"/last3.json"),
++		WithStreamProxy(streamproxy.New(store2, log)),
++		WithPeers(func(context.Context) []PeerLink {
++			return []PeerLink{{Name: "Woonkamer", URL: "http://10.77.0.2:8888/", DeviceID: "AAAAAAAAAAAA", IP: "10.77.0.2", Reachable: true}}
++		}))
++	al2, err := alarm.Load(dir+"/alarms3.json", log)
++	if err != nil {
++		t.Fatal(err)
++	}
++	WithAlarms(al2, alarm.LoadState(dir+"/alarmstate3.json", log))(two)
++	two.SetBoxNameFn(func() (string, string) { return "Keuken", "SoundTouch 10" })
 +	two.music.dir = dir + "/musicB"
 +	go two.Run(ctx)
 +	s.SetBoxNameFn(func() (string, string) { return "Woonkamer", "SoundTouch 30" })
