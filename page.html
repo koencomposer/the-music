@@ -94,7 +94,9 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .toast{position:fixed;z-index:30;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,12px);width:max-content;max-width:90vw;padding:14px 24px;border-radius:24px;background:var(--text);color:var(--bg);font-weight:700;font-size:16px;text-align:center;opacity:0;pointer-events:none;transition:.15s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media(hover:hover){.round:hover,.tile:hover,.pill:hover{background:#ffffff1f}.tile.tint:hover{background:linear-gradient(150deg,var(--c1),var(--c2));filter:brightness(.93)}.tile.on:hover,.round.on:hover,.pill.on:hover,.big:hover{background:#fff}.tile.add:hover{background:#ffffff0d}}
-@media(min-width:600px){.home{padding-left:24px;padding-right:24px}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.sheet{left:50%;right:auto;bottom:auto;top:50%;width:min(480px,92vw);translate:-50% -50%;border-radius:28px;padding:20px}}
+/* The speakers always fill their row, however many there are. */
+@media(max-width:599px){#speakers>:last-child:nth-child(odd){grid-column:1/-1}}
+@media(min-width:600px){.home{padding-left:24px;padding-right:24px}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}#speakers{grid-template-columns:repeat(auto-fit,minmax(30%,1fr))}#speakers:has(>:nth-child(4):last-child){grid-template-columns:1fr 1fr}.sheet{left:50%;right:auto;bottom:auto;top:50%;width:min(480px,92vw);translate:-50% -50%;border-radius:28px;padding:20px}}
 @media(min-width:1000px){
  .home{max-width:none;min-height:100dvh;padding:0;display:grid;grid-template-columns:clamp(360px,33vw,480px) minmax(0,1fr)}
  aside{position:sticky;top:0;height:100dvh;overflow:auto;padding:40px 32px;border-right:1px solid #ffffff0f;background:#0003}
