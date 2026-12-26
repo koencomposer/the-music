@@ -23,8 +23,11 @@
  --glow:radial-gradient(90% 80% at 45% 45%,#23262b,#0000 70%),linear-gradient(160deg,#171c21,#0b0d10 60%);
  --font:"Inter Variable",-apple-system,"Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box}
-html{background:var(--bg);-webkit-text-size-adjust:100%}
-body{margin:0;color:var(--text);font:400 17px/1.45 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip}
+/* 1rem is the size of plain text: 17px, or what the phone's own text size setting says. The script in the head keeps it in bounds. */
+html{background:var(--bg);font-size:106.25%}
+@supports(font:-apple-system-body){html{font:-apple-system-body}}
+html,body{-webkit-text-size-adjust:100%!important}
+body{margin:0;color:var(--text);font:400 1rem/1.45 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip}
 body::before{content:'';position:fixed;z-index:-1;inset:0;height:100lvh;background:var(--glow)}
 button,input{font:inherit;color:inherit}
 button{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s,background-color .15s;touch-action:manipulation}
@@ -34,25 +37,25 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 h1,h2,p{margin:0}[hidden]{display:none!important}
 .home{max-width:760px;margin:auto;padding:calc(24px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
 .clock{display:block;font-size:76px;line-height:1;letter-spacing:-3px;font-variant-numeric:tabular-nums;padding:0 4px}
-.day{margin:18px 4px 0;font-size:22px;font-weight:600;line-height:1.2;color:var(--muted)}
-h2{font-size:22px;font-weight:600;letter-spacing:-.3px}.head h2{flex:1;min-width:0}
+.day{margin:18px 4px 0;font-size:1.294rem;font-weight:600;line-height:1.2;color:var(--muted)}
+h2{font-size:1.294rem;font-weight:600;letter-spacing:-.3px}.head h2{flex:1;min-width:0}
 .head{display:flex;align-items:center;gap:8px;min-height:48px;margin:32px 4px 8px}
 .round{width:48px;height:48px;border-radius:50%;background:#ffffff14;color:var(--soft);display:grid;place-items:center;flex:none}
 .round.on{background:var(--lit);color:var(--on-lit)}
 /* now playing */
 .now{margin-top:28px;padding:22px;border-radius:28px;background:linear-gradient(150deg,var(--c1,#fff0),#fff0 75%),#ffffff14}
 .now-top{display:flex;gap:14px;align-items:center}
-.now h1{flex:1;min-width:0;font-size:25px;font-weight:700;line-height:1.2;letter-spacing:-.4px}
+.now h1{flex:1;min-width:0;font-size:1.471rem;font-weight:700;line-height:1.2;letter-spacing:-.4px}
 .art{width:68px;height:68px;flex:none;border-radius:18px;background:#ffffff1a;color:var(--soft);display:grid;place-items:center;overflow:hidden}.art svg{width:30px;height:30px}.art .spin{width:32px;height:32px}
 .art .logo{width:100%;height:100%;border-radius:0;padding:5px}
-.song{margin-top:16px;min-height:55px}#track{font-size:21px;font-weight:700;line-height:1.35;letter-spacing:-.2px}#line{color:#dfe3ea;line-height:1.5}
+.song{margin-top:16px;min-height:3.25rem}#track{font-size:1.235rem;font-weight:700;line-height:1.35;letter-spacing:-.2px}#line{color:#dfe3ea;line-height:1.5}
 /* one line; what does not fit glides by, round and round */
 .glide{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.glide.wrap{white-space:normal;overflow-wrap:anywhere}
 .glide.moves{-webkit-mask:linear-gradient(90deg,#0000,#000 14px calc(100% - 28px),#0000);mask:linear-gradient(90deg,#0000,#000 14px calc(100% - 28px),#0000);margin-left:-14px;padding-left:14px}
 .run{display:inline-flex;gap:56px;will-change:transform}
 .play{display:grid;grid-template-columns:64px 1fr 64px;gap:12px;align-items:center;margin-top:22px}
 .play .round{width:64px;height:64px;color:var(--text)}.play .round svg{width:28px;height:28px}
-.big{min-height:64px;border-radius:999px;background:var(--lit);color:var(--on-lit);font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px}
+.big{min-height:64px;border-radius:999px;background:var(--lit);color:var(--on-lit);font-weight:700;font-size:1.059rem;display:flex;align-items:center;justify-content:center;gap:10px}
 .big svg{fill:currentColor}
 .big.wait{background:#ffffff14;color:var(--soft);opacity:1;cursor:default}
 .spin{width:20px;height:20px;flex:none;border-radius:50%;border:3px solid #ffffff2e;border-top-color:var(--lit);animation:spin .8s linear infinite}
@@ -60,7 +63,7 @@ h2{font-size:22px;font-weight:600;letter-spacing:-.3px}.head h2{flex:1;min-width
 @keyframes spin{to{transform:rotate(1turn)}}
 .tile.wait{background:#ffffff0d;border-color:transparent;animation:wait 1.4s ease-in-out infinite alternate}
 @keyframes wait{to{opacity:.45}}
-#vols{margin-top:14px}#vols label,.slide{display:block}#vols span,.slide span{display:flex;justify-content:space-between;gap:12px;padding-top:10px;font-weight:600;font-size:16px;color:var(--soft)}#vols span b,.slide span b{min-width:0;font-weight:600;overflow-wrap:anywhere}#vols .off{opacity:.5}
+#vols{margin-top:14px}#vols label,.slide{display:block}#vols span,.slide span{display:flex;justify-content:space-between;gap:12px;padding-top:10px;font-weight:600;font-size:0.941rem;color:var(--soft)}#vols span b,.slide span b{min-width:0;font-weight:600;overflow-wrap:anywhere}#vols .off{opacity:.5}
 input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:none;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:99px;background:linear-gradient(var(--lit),var(--lit)) 0/var(--v,0%) 100% no-repeat,#ffffff24}
 input[type=range]::-moz-range-track{height:12px;border-radius:99px;background:linear-gradient(var(--lit),var(--lit)) 0/var(--v,0%) 100% no-repeat,#ffffff24}
@@ -69,10 +72,10 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 /* tiles */
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .tile{position:relative;min-height:120px;min-width:0;padding:16px 18px;border-radius:24px;background:#ffffff14;display:flex;flex-direction:column;text-align:left}
-.tile-top{display:flex;justify-content:space-between;align-items:flex-start;min-height:40px;margin-bottom:auto;color:var(--soft);font-size:22px;font-weight:700;line-height:1.2}
+.tile-top{display:flex;justify-content:space-between;align-items:flex-start;min-height:40px;margin-bottom:auto;color:var(--soft);font-size:1.294rem;font-weight:700;line-height:1.2}
 .tile-top svg{width:28px;height:28px}
-.tile b{padding-top:8px;font-size:17px;font-weight:600;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.tile small{font-size:14px;line-height:1.35;color:var(--muted)}
+.tile b{padding-top:8px;font-size:1rem;font-weight:600;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile small{font-size:0.824rem;line-height:1.35;color:var(--muted)}
 .tint{background:linear-gradient(150deg,var(--c1),var(--c2))}.tint .tile-top,.tint small{color:#fff}
 .ink{color:#000}.ink .tile-top,.ink small{color:#000}
 .tile.on{background:var(--lit);color:var(--on-lit)}.tile.on .tile-top{color:var(--on-lit)}.tile.on small{color:var(--lit-muted)}
@@ -80,57 +83,57 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .wave{display:flex;align-items:center;gap:3px;height:28px}.wave i{width:4px;height:10px;border-radius:9px;background:currentColor;animation:w 1s ease-in-out infinite alternate}
 .wave i:nth-child(2){animation-duration:.7s;height:22px}.wave i:nth-child(3){animation-duration:.85s;height:16px}
 @keyframes w{to{height:26px}}
-.pill{min-height:52px;padding:0 22px;border-radius:999px;background:#ffffff14;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:8px}
+.pill{min-height:52px;padding:0 22px;border-radius:999px;background:#ffffff14;font-weight:700;font-size:0.941rem;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:8px}
 .pill.on{background:var(--lit);color:var(--on-lit)}
 /* logos, and moving a station */
 .logo{width:44px;height:44px;flex:none;border-radius:12px;background:#fff;object-fit:contain;padding:3px;display:block;pointer-events:none}
-.letter{display:grid;place-items:center;background:#ffffff1f;color:var(--text);font-weight:700;font-size:18px;padding:0}
+.letter{display:grid;place-items:center;background:#ffffff1f;color:var(--text);font-weight:700;font-size:1.059rem;padding:0}
 .tile-top .right{display:flex;align-items:center;gap:8px;min-width:0}
 #stations .tile{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .tile.lifted{opacity:.3}.tile.over{outline:3px solid var(--text);outline-offset:3px}
 .tile.ghost{position:fixed;z-index:25;margin:0;pointer-events:none;scale:1.06;box-shadow:0 18px 44px #000a;transition:none}
-.hint{margin:12px 4px 0;font-size:15px;color:var(--soft)}
+.hint{margin:12px 4px 0;font-size:0.882rem;color:var(--soft)}
 /* find */
-.search{display:flex;align-items:center;gap:10px;height:56px;padding:0 6px 0 18px;border-radius:999px;background:#ffffff14;color:var(--soft)}
+.search{display:flex;align-items:center;gap:10px;height:max(56px,3rem);padding:0 6px 0 18px;border-radius:999px;background:#ffffff14;color:var(--soft)}
 .search:focus-within{outline:3px solid var(--gold)}
-.search input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:var(--text);font-size:17px;-webkit-appearance:none;appearance:none}
+.search input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:var(--text);font-size:1rem;-webkit-appearance:none;appearance:none}
 .search input::placeholder{color:var(--muted)}
-.search button{height:44px;padding:0 18px;border-radius:99px;background:var(--lit);color:var(--on-lit);font-weight:700;font-size:16px}
+.search button{height:44px;padding:0 18px;border-radius:99px;background:var(--lit);color:var(--on-lit);font-weight:700;font-size:0.941rem}
 #results{margin-top:12px}.none{padding:12px 4px;color:var(--soft)}
 .row{display:flex;align-items:center;gap:8px;min-height:68px;padding:6px 8px 6px 12px;border-radius:20px;background:#ffffff14;margin-bottom:8px}
-.row div{flex:1;min-width:0}.row b{display:block;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.row small{color:var(--muted);font-size:14px}.row{gap:12px}.row .round+.round{margin-left:-4px}
-.demo{margin:28px 4px 0;font-size:14px;color:var(--muted);text-align:center}.demo a{color:var(--soft);display:inline-block;padding:4px 0;overflow-wrap:anywhere}
+.row div{flex:1;min-width:0}.row b{display:block;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.row small{color:var(--muted);font-size:0.824rem}.row{gap:12px}.row .round+.round{margin-left:-4px}
+.demo{margin:28px 4px 0;font-size:0.824rem;color:var(--muted);text-align:center}.demo a{color:var(--soft);display:inline-block;padding:4px 0;overflow-wrap:anywhere}
 /* settings: a screen over the home screen */
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;background:var(--glow),var(--bg);animation:up .14s ease-out}
 .bar{position:sticky;top:0;z-index:1;flex:none;display:flex;align-items:center;gap:14px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:var(--bg)}
 .bar h2{min-width:0;overflow-wrap:anywhere}.bar .pill{width:auto;margin:0;gap:4px;padding:0 20px 0 12px;flex:none;background:var(--fill)}
 .body{width:100%;max-width:672px;margin:0 auto;padding:4px 16px calc(48px + env(safe-area-inset-bottom))}
-.group h3{margin:26px 4px 8px;font-size:16px;font-weight:600;color:var(--muted)}
+.group h3{margin:26px 4px 8px;font-size:0.941rem;font-weight:600;color:var(--muted)}
 .box{border-radius:24px;background:#ffffff14;overflow:hidden}
 .line{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:10px 18px;text-align:left}
 button.line:active,.line button.grow:active{transform:none}.line svg{color:var(--muted)}
 .box>*+*{border-top:1px solid #ffffff12}
-.grow{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}.grow b{display:block;font-weight:600;line-height:1.3}.grow small{display:block;color:var(--muted);font-size:14px;line-height:1.35}
-.grow .time{font-size:30px;font-weight:700;letter-spacing:-.6px;line-height:1.15;font-variant-numeric:tabular-nums}.dim{opacity:.55}
+.grow{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}.grow b{display:block;font-weight:600;line-height:1.3}.grow small{display:block;color:var(--muted);font-size:0.824rem;line-height:1.35}
+.grow .time{font-size:1.765rem;font-weight:700;letter-spacing:-.6px;line-height:1.15;font-variant-numeric:tabular-nums}.dim{opacity:.55}
 .box .slide{padding:8px 18px 6px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.box .chips{padding:14px 18px}.body>.chips{margin-top:8px}
-.chip{min-height:48px;padding:0 18px;border-radius:99px;background:#ffffff14;font-weight:600;font-size:16px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip{min-height:48px;padding:0 18px;border-radius:99px;background:#ffffff14;font-weight:600;font-size:0.941rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip.on{background:var(--lit);color:var(--on-lit)}.days{flex-wrap:nowrap;gap:4px}.days .chip{flex:1;min-width:0;padding:0}
 .switch{position:relative;flex:none;width:58px;height:48px}.switch::before,.switch::after{content:'';position:absolute;transition:.15s}
 .switch::before{inset:8px 0;border-radius:99px;background:#ffffff2e}.switch::after{top:12px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff}
 .switch[aria-checked=true]::before{background:#30b158}.switch[aria-checked=true]::after{left:30px}
-.field{display:block;width:100%;min-height:60px;padding:0 18px;border:0;border-radius:20px;background:#ffffff14;font-size:18px;-webkit-appearance:none;appearance:none}
+.field{display:block;width:100%;min-height:60px;padding:0 18px;border:0;border-radius:20px;background:#ffffff14;font-size:1.059rem;-webkit-appearance:none;appearance:none}
 .field[type=time]{font-size:40px;font-weight:700;min-height:84px;font-variant-numeric:tabular-nums;color-scheme:dark}
-.sheet h3{margin:18px 4px 8px;font-size:16px;font-weight:600;color:var(--muted)}.sheet .slide{padding:4px}.sheet p{padding:4px;color:var(--soft)}
+.sheet h3{margin:18px 4px 8px;font-size:0.941rem;font-weight:600;color:var(--muted)}.sheet .slide{padding:4px}.sheet p{padding:4px;color:var(--soft)}
 .frame{position:relative;flex:1;min-height:0;display:flex}.frame iframe{flex:1;width:100%;border:0;background:var(--bg)}.frame .spin{position:absolute;left:50%;top:80px;margin-left:-10px}
 /* sheet, toast */
 .shade{position:fixed;inset:0;z-index:20;background:#0007}
-.sheet{position:fixed;z-index:21;left:0;right:0;bottom:0;max-height:88dvh;overflow:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:var(--sheet);animation:up .14s ease-out}
+.sheet{position:fixed;z-index:21;left:0;right:0;bottom:var(--keys,0px);max-height:calc(88dvh - var(--keys,0px));overflow:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:var(--sheet);animation:up .14s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .sheet header{display:flex;align-items:center;gap:12px;margin-bottom:14px}.sheet h2{flex:1;min-width:0;padding-left:4px;overflow-wrap:anywhere}
-.sheet .tile{min-height:104px}.sheet.tall{height:min(88dvh,720px)}.danger{color:var(--danger);background:none}
-.toast{position:fixed;z-index:30;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,12px);width:max-content;max-width:90vw;padding:14px 24px;border-radius:24px;background:var(--text);color:var(--bg);font-weight:700;font-size:16px;text-align:center;opacity:0;pointer-events:none;transition:.15s}
+.sheet .tile{min-height:104px}.sheet.tall{height:min(calc(88dvh - var(--keys,0px)),720px)}.sheet>.pill.on{position:sticky;bottom:0;z-index:1;box-shadow:0 14px 0 14px var(--sheet)}.danger{color:var(--danger);background:none}
+.toast{position:fixed;z-index:30;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,12px);width:max-content;max-width:90vw;padding:14px 24px;border-radius:24px;background:var(--text);color:var(--bg);font-weight:700;font-size:0.941rem;text-align:center;opacity:0;pointer-events:none;transition:.15s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media(hover:hover){.round:hover,.tile:hover,.pill:hover,.chip:hover,button.line:hover{background:#ffffff1f}.tile.tint:hover{background:linear-gradient(150deg,var(--c1),var(--c2));filter:brightness(.93)}.tile.on:hover,.round.on:hover,.chip.on:hover,.pill.on:hover,.big:hover{background:#fff}.tile.add:hover{background:#ffffff0d}}
 /* The speakers always fill their row, however many there are. */
@@ -143,8 +146,42 @@ button.line:active,.line button.grow:active{transform:none}.line svg{color:var(-
  main{padding:24px clamp(24px,4vw,64px) 40px;max-width:1040px}main .head:first-child{margin-top:8px}
  .tile{min-height:150px;padding:20px 22px}.tile b{font-size:20px}.tile small{font-size:16px}
 }
+/* A small phone, such as an iPhone SE: the player and the first stations on one screen. */
+@media(max-width:599px) and (max-height:740px){
+ .home{padding-top:calc(14px + env(safe-area-inset-top))}
+ .clock{font-size:52px;letter-spacing:-2px}.day{margin-top:6px;font-size:1.06rem}
+ .now{margin-top:14px;padding:16px;border-radius:24px}.art{width:56px;height:56px;border-radius:15px}
+ .song{margin-top:12px}.play{margin-top:12px;grid-template-columns:56px 1fr 56px;gap:10px}.play .round{width:56px;height:56px}.big{min-height:56px}
+ #vols{margin-top:4px}.head{margin:16px 4px 6px}
+ .tile{min-height:92px;padding:12px 14px;border-radius:20px}.sheet .tile{min-height:84px}.tile b{padding-top:4px}
+ .sheet header{margin-bottom:8px}.sheet h3{margin:12px 4px 6px}.field[type=time]{min-height:68px}
+}
+@media(max-width:340px){.days{display:grid;grid-template-columns:repeat(4,1fr)}}
+@media(max-width:380px){.search button{display:none}.search{padding-right:18px}}
+/* Large letters: less beside each other. `snug` and `tight` say how little fits on a line. */
+.snug .now-top{flex-wrap:wrap;justify-content:space-between}.snug .now h1{order:3;flex:0 0 100%;font-size:1.3rem}.snug .song{margin-top:4px}.snug #track{font-size:1.15rem}
+.snug .big svg{display:none}.snug .search button{display:none}.snug h2{font-size:1.15rem}
+.snug .row{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:4px 10px;padding:10px 10px 8px 12px}.snug .row div{display:contents}
+.snug .row .logo{align-self:start}.snug .row b{grid-column:2/-1;align-self:center}.snug .row small{grid-area:2/1/3/3;align-self:center}.snug .row .round{grid-area:2/3}.snug .row .round+.round{grid-area:2/4}
+.snug .chip{padding:0 14px}.snug .days{display:grid;grid-template-columns:repeat(4,1fr)}.snug .field[type=time]{font-size:32px}
+.snug .bar{gap:10px}.snug .pill{padding:8px 16px}.snug .bar .pill{padding:0 14px 0 8px}
+.tight .tiles{grid-template-columns:minmax(0,1fr)}.tight .tile{min-height:72px}
+.tight #stations .tile,.tight .sheet .tile{flex-direction:row;align-items:center;gap:12px;min-height:68px;padding:10px 14px}
+.tight #stations .tile-top,.tight .sheet .tile-top{display:contents}.tight #stations .tile b,.tight .sheet .tile b{flex:1;min-width:0;padding:0}.tight #stations .right,.tight .sheet .tile .right{order:3}
+.tight .bar h2{font-size:1rem;hyphens:auto}.tight .bar .pill{font-size:.85rem}.tight #speakers .tile{padding:14px}.tight #speakers .tile-top{min-height:32px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<script>
+/* Letters as large as the phone asks for, up to a size at which the page still works; and how much then fits on a line. */
+function letters(){
+  const h=document.documentElement;h.style.fontSize='';
+  const size=Math.min(28,Math.max(17,parseFloat(getComputedStyle(h).fontSize)||17)),fits=innerWidth/size;
+  h.style.fontSize=size+'px';h.classList.toggle('snug',fits<18.2);h.classList.toggle('tight',fits<14.6);
+}
+letters();addEventListener('resize',letters);document.addEventListener('visibilitychange',()=>document.hidden||letters());
+/* The phone's keyboard covers the page: lift what is at the bottom. */
+window.visualViewport?.addEventListener('resize',()=>{const v=visualViewport,k=innerHeight-v.height*v.scale;document.documentElement.style.setProperty('--keys',(k>120&&v.scale<1.05?Math.round(k):0)+'px')});
+</script>
 </head>
 <body>
 <div class="home">
@@ -209,7 +246,7 @@ const Six={
 if(self!==top&&HOME.test(location.hostname)){if(location.hash==='#samen')Six.help();else location.replace('/reborn'+location.hash)}
 else{
 const ICON=/*ICONS*/{};
-const T={off:'Uit',ready:'Kies een zender',tapOn:'Tik op een zender om te beginnen',play:'Afspelen',pause:'Pauze',on:'Zet aan',turnOff:'Zet uit',quieter:'Zachter',louder:'Harder',volume:'Volume',stations:'Zenders',edit:'Zenders wijzigen',done:'Klaar met wijzigen',empty:'Zender kiezen',rooms:'Speakers',here:'Deze speaker',open:'Tik om te bedienen',gone:'Niet bereikbaar',joined:'Speelt mee',together:'Overal afspelen',apart:'Weer apart afspelen',starting:'Laden...',noStart:n=>`${n} start niet. Probeer het nog eens of kies een andere zender.`,popular:'Populair in Nederland',same:'Overal dezelfde zenders',sameWhich:'Kies welke zenders op alle speakers komen. De andere worden vervangen.',like:n=>`Zoals op ${n}`,notYet:n=>`${n} heeft de nieuwe zenders nog niet. Dat volgt vanzelf.`,find:'Zender zoeken',findFor:n=>`Zender voor knop ${n}`,move:'Verplaatsen',moveTo:'Naar welke knop?',hint:'Tik op een zender om hem te wijzigen. Houd hem vast en sleep hem om te ruilen.',search:'Zoek',ph:'Bijvoorbeeld NPO Radio 2',none:'Niets gevonden. Probeer een andere naam.',busy:'Zoeken...',offline:'Geen verbinding met de speaker.',wait:'Verbinden...',moment:'Even geduld',hello:'De speaker zoeken',live:'Live radio',fail:'Dat lukte niet. Probeer het nog eens.',keep:'Bewaren',where:'Op welke knop?',close:'Sluiten',saved:n=>`Bewaard op knop ${n}`,notSaved:n=>`Bewaren op knop ${n} lukte niet. Probeer het nog eens.`,saving:'Bewaren...',replace:'Andere zender kiezen',remove:'Weghalen',removed:n=>`Knop ${n} is leeg`,free:'Leeg',bt:'Bluetooth',aux:'Kabel (AUX)',more:'Meer instellingen',moreSub:'Spotify, wifi en al het andere. Gebruik daar niet de knop voor updates: die haalt dit scherm weg.',settings:'Instellingen',back:'Terug',
+const T={off:'Uit',ready:'Kies een zender',tapOn:'Tik op een zender om te beginnen',play:'Afspelen',pause:'Pauze',on:'Zet aan',turnOff:'Zet uit',quieter:'Zachter',louder:'Harder',volume:'Volume',stations:'Zenders',edit:'Zenders wijzigen',done:'Klaar met wijzigen',empty:'Zender kiezen',rooms:'Speakers',here:'Deze speaker',open:'Tik om te bedienen',gone:'Niet bereikbaar',joined:'Speelt mee',together:'Overal afspelen',apart:'Weer apart afspelen',starting:'Laden...',noStart:n=>`${n} start niet. Probeer het nog eens of kies een andere zender.`,popular:'Populair in Nederland',same:'Overal dezelfde zenders',sameWhich:'Kies welke zenders op alle speakers komen. De andere worden vervangen.',like:n=>`Zoals op ${n}`,notYet:n=>`${n} heeft de nieuwe zenders nog niet. Dat volgt vanzelf.`,find:'Zender zoeken',findFor:n=>`Zender voor knop ${n}`,move:'Verplaatsen',moveTo:'Naar welke knop?',hint:'Tik op een zender om hem te wijzigen. Houd hem vast en sleep hem om te ruilen.',search:'Zoek',ph:'Zoek een zender',none:'Niets gevonden. Probeer een andere naam.',busy:'Zoeken...',offline:'Geen verbinding met de speaker.',wait:'Verbinden...',moment:'Even geduld',hello:'De speaker zoeken',live:'Live radio',fail:'Dat lukte niet. Probeer het nog eens.',keep:'Bewaren',where:'Op welke knop?',close:'Sluiten',saved:n=>`Bewaard op knop ${n}`,notSaved:n=>`Bewaren op knop ${n} lukte niet. Probeer het nog eens.`,saving:'Bewaren...',replace:'Andere zender kiezen',remove:'Weghalen',removed:n=>`Knop ${n} is leeg`,free:'Leeg',bt:'Bluetooth',aux:'Kabel (AUX)',more:'Meer instellingen',moreSub:'Spotify, wifi en al het andere. Gebruik daar niet de knop voor updates: die haalt dit scherm weg.',settings:'Instellingen',back:'Terug',
  sleep:'Slaaptimer',sleepOff:'Uit',sleepAt:t=>`Gaat uit om ${t}`,sleepNone:'De muziek stopt vanzelf na',min:n=>`${n} min`,alarms:'Wekker',addAlarm:'Wekker toevoegen',newAlarm:'Nieuwe wekker',changeAlarm:'Wekker wijzigen',days:'Dagen',station:'Zender',every:'Elke dag',work:'Werkdagen',weekend:'Weekend',asIs:'Zoals het staat',autoOff:n=>`Gaat na ${n} minuten vanzelf weer uit.`,offAt:t=>`Gaat om ${t} vanzelf weer uit.`,noKeys:'Bewaar eerst een zender op een knop. Daarna kun je hem als wekker kiezen.',noKey:'Op die knop staat geen zender meer. Kies een andere zender.',noClock:'De speaker weet nog niet hoe laat het is. De wekker gaat pas af als dat goed staat.',pickDay:'Kies minstens een dag.',
  sound:'Geluid',bass:'Lage tonen',normal:'Normaal',limit:'Hoogste volume',noLimit:'Geen grens',speaker:'Speaker',name:'Naam',nightClock:'Klok tonen als hij uit staat',restart:'Opnieuw opstarten',restartSure:'De muziek stopt. Na een paar minuten doet de speaker het weer. Laat de stekker erin zitten.',restarting:'De speaker start opnieuw op.',screen:'Scherm',verSub:'Versie, bijwerken en vorige scherm',key:n=>`Knop ${n}`,fresh:'Nieuw scherm klaar. Bijwerken',freshing:'Bijwerken...',ver:'Over dit scherm',made:d=>`Dit scherm is van ${d}.`,newest:'Je hebt het nieuwste scherm.',noNet:'Kon niet kijken of er iets nieuws is.',program:'Er is een nieuw scherm, maar daarvoor is eerst een nieuw installatieprogramma nodig.',prev:'Vorige scherm terugzetten',partly:n=>`Niet gelukt op ${n}. Probeer het zo nog eens.`,demo:'Voorbeeld met verzonnen speakers en een korte zenderlijst. Er klinkt geen geluid.'};
 /* The tile colours; yellow carries black text. */
@@ -326,6 +363,7 @@ function lay(box){
   const run=el('span','run',one,twin),still=2200,ms=dist*26;box.replaceChildren(run);box.classList.add('moves');
   run.animate([{transform:'none'},{transform:'none',offset:still/(still+ms)},{transform:`translateX(${-dist}px)`}],{duration:still+ms,iterations:Infinity});
 }
+addEventListener('visibilitychange',()=>document.hidden||setTimeout(()=>document.querySelectorAll('.glide').forEach(b=>b.text&&lay(b)),50));
 const widths=new ResizeObserver(l=>{for(const{target:b}of l)if(b.text&&Math.abs(b.clientWidth-(b.classList.contains('moves')?14:0)-b.room)>1)lay(b)});
 for(const b of document.querySelectorAll('.glide'))widths.observe(b);
 document.fonts?.ready.then(()=>document.querySelectorAll('.glide').forEach(b=>b.text&&lay(b)));
@@ -614,7 +652,8 @@ function shades(c){
 }
 
 /* ---- finding stations: the browser asks the public station list itself ---- */
-function find(n){wanted=n;sheet(n?T.findFor(n):T.find,FINDER).classList.add('tall');Q.focus();if(Q.value.trim().length<2)suggest()}
+function find(n){wanted=n;sheet(n?T.findFor(n):T.find,FINDER).classList.add('tall');if(innerHeight>=700||matchMedia('(pointer:fine)').matches)Q.focus(); /* on a small phone the keyboard would hide the suggestions */
+  if(Q.value.trim().length<2)suggest()}
 async function stations(o){
   for(const h of['all','de1'])try{
     const r=await fetch(`https://${h}.api.radio-browser.info/json/stations/search?`+new URLSearchParams({hidebroken:true,order:'clickcount',reverse:true,...o}),{signal:limit(8000)});
@@ -694,6 +733,7 @@ const step=d=>{for(const ip of['me',...peers.filter(inGroup).map(r=>r.ip)])if(vo
 $('down').onclick=()=>step(-3);$('up').onclick=()=>step(3);
 $('edit').onclick=()=>{edit=!edit;draw()};
 let typing;
+FOUND.addEventListener('touchmove',()=>document.activeElement===Q&&Q.blur(),{passive:true});
 Q.oninput=()=>{clearTimeout(typing);if(Q.value.trim().length<2){if(!FOUND.querySelector('h3'))suggest();return}typing=setTimeout(()=>FIND.requestSubmit(),400)};
 $('seek').onclick=()=>find(0);
 $('together').onclick=()=>grouped()?act(()=>{zone=[];zhold=Date.now()+4000},'/api/box/zone','DELETE')
