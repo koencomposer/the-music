@@ -73,10 +73,10 @@ index 0000000..4d49254
 +}
 diff --git a/internal/webui/music_page_test.go b/internal/webui/music_page_test.go
 new file mode 100644
-index 0000000..34715ce
+index 0000000..797e47b
 --- /dev/null
 +++ b/internal/webui/music_page_test.go
-@@ -0,0 +1,195 @@
+@@ -0,0 +1,224 @@
 +package webui
 +
 +import (
@@ -92,13 +92,17 @@ index 0000000..34715ce
 +	"net/http/httptest"
 +	"os"
 +	"regexp"
++	"strconv"
 +	"strings"
 +	"sync"
 +	"testing"
 +	"time"
 +
++	"github.com/JRpersonal/streborn/internal/alarm"
++	"github.com/JRpersonal/streborn/internal/boxapi"
 +	"github.com/JRpersonal/streborn/internal/presets"
 +	"github.com/JRpersonal/streborn/internal/recent"
++	"github.com/JRpersonal/streborn/internal/standbyclock"
 +	"github.com/JRpersonal/streborn/internal/streamproxy"
 +	"github.com/JRpersonal/streborn/internal/zones"
 +)
@@ -136,7 +140,8 @@ index 0000000..34715ce
 +	id, source, play, uri string
 +	zone                  string
 +	peer                  *musicBox
-+	vol                   int
++	vol, bass             int
++	clock                 bool
 +}
 +
 +func startMusicBox(t *testing.T, id, name, model, ip string) *musicBox {
@@ -160,6 +165,23 @@ index 0000000..34715ce
 +		case p == "/volume":
 +			fmt.Sscanf(regexp.MustCompile(`>(\d+)<`).FindString(q), ">%d<", &f.vol)
 +			say(w, `<status>/volume</status>`)
++		case p == "/bass" && r.Method == "GET":
++			say(w, fmt.Sprintf(`<bass deviceID="%s"><targetbass>%d</targetbass><actualbass>%d</actualbass></bass>`, id, f.bass, f.bass))
++		case p == "/bass":
++			fmt.Sscanf(regexp.MustCompile(`>(-?\d+)<`).FindString(q), ">%d<", &f.bass)
++			say(w, `<status>/bass</status>`)
++		case p == "/bassCapabilities":
++			say(w, `<bassCapabilities><bassAvailable>true</bassAvailable><bassMin>-9</bassMin><bassMax>0</bassMax><bassDefault>0</bassDefault></bassCapabilities>`)
++		case p == "/name":
++			name = regexp.MustCompile(`<name>(.*)</name>`).FindStringSubmatch(q)[1]
++			say(w, `<status>/name</status>`)
++		case p == "/capabilities":
++			say(w, `<capabilities><clockDisplay>`+strconv.FormatBool(id[0] == 'A')+`</clockDisplay></capabilities>`)
++		case p == "/clockDisplay" && r.Method == "GET":
++			say(w, fmt.Sprintf(`<clockDisplay><clockConfig timezoneInfo="Europe/Amsterdam" userEnable="%v" timeFormat="TIME_FORMAT_24HOUR_ID" userOffsetMinute="0" brightnessLevel="70" userUtcTime="0"/></clockDisplay>`, f.clock))
++		case p == "/clockDisplay":
++			f.clock = strings.Contains(q, `userEnable="true"`)
++			say(w, `<status>/clockDisplay</status>`)
 +		case p == "/standby":
 +			f.source, f.play = "STANDBY", ""
 +			say(w, `<status>/standby</status>`)
@@ -256,6 +278,13 @@ index 0000000..34715ce
 +		WithPeers(func(context.Context) []PeerLink {
 +			return []PeerLink{{Name: "Keuken", URL: "http://10.77.0.3:8888/", DeviceID: "BBBBBBBBBBBB", IP: "10.77.0.3", Reachable: true}}
 +		}))
++	al, err := alarm.Load(dir+"/alarms.json", log)
++	if err != nil {
++		t.Fatal(err)
++	}
++	WithAlarms(al, alarm.LoadState(dir+"/alarmstate.json", log))(s)
++	s.maxVolumePath = dir + "/max"
++	s.standbyClockKeeper = standbyclock.New(boxapi.New("10.77.0.2"), log, standbyclock.Options{Path: dir + "/clock"})
 +	ctx, cancel := context.WithTimeout(context.Background(), d)
 +	defer cancel()
 +	go http.ListenAndServe("10.77.0.2:8899", http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -263,7 +292,7 @@ index 0000000..34715ce
 +		b.mu.Lock()
 +		defer a.mu.Unlock()
 +		defer b.mu.Unlock()
-+		fmt.Fprintf(w, "A %s %s %d %s zone=%s\nB vol=%d zone=%s\n", a.source, a.play, a.vol, a.uri, a.zone, b.vol, b.zone)
++		fmt.Fprintf(w, "A %s %s %d %s zone=%s bass=%d clock=%v\nB vol=%d zone=%s\n", a.source, a.play, a.vol, a.uri, a.zone, a.bass, a.clock, b.vol, b.zone)
 +	}))
 +	s.music.dir = dir + "/musicA"
 +	two := New("10.77.0.3:8888", log, WithBoxHost("10.77.0.3"), WithLastPlayPath(dir+"/last3.json"))

@@ -35,8 +35,8 @@ h1,h2,p{margin:0}[hidden]{display:none!important}
 .home{max-width:760px;margin:auto;padding:calc(24px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
 .clock{display:block;font-size:76px;line-height:1;letter-spacing:-3px;font-variant-numeric:tabular-nums;padding:0 4px}
 .day{margin:18px 4px 0;font-size:22px;font-weight:600;line-height:1.2;color:var(--muted)}
-h2{font-size:22px;font-weight:600;letter-spacing:-.3px}
-.head{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin:32px 4px 8px}
+h2{font-size:22px;font-weight:600;letter-spacing:-.3px}.head h2{flex:1;min-width:0}
+.head{display:flex;align-items:center;gap:8px;min-height:48px;margin:32px 4px 8px}
 .round{width:48px;height:48px;border-radius:50%;background:#ffffff14;color:var(--soft);display:grid;place-items:center;flex:none}
 .round.on{background:var(--lit);color:var(--on-lit)}
 /* now playing */
@@ -51,11 +51,11 @@ h2{font-size:22px;font-weight:600;letter-spacing:-.3px}
 .big svg{fill:currentColor}
 .big.wait{background:#ffffff14;color:var(--soft);opacity:1;cursor:default}
 .spin{width:20px;height:20px;flex:none;border-radius:50%;border:3px solid #ffffff2e;border-top-color:var(--lit);animation:spin .8s linear infinite}
-.ink .spin{border-color:#0000002e;border-top-color:currentColor}
+.ink .spin,.row.ink .spin{border-color:#0000002e;border-top-color:currentColor}
 @keyframes spin{to{transform:rotate(1turn)}}
 .tile.wait{background:#ffffff0d;border-color:transparent;animation:wait 1.4s ease-in-out infinite alternate}
 @keyframes wait{to{opacity:.45}}
-#vols{margin-top:14px}#vols label{display:block}#vols span{display:flex;justify-content:space-between;gap:12px;padding-top:10px;font-weight:600;font-size:16px;color:var(--soft)}#vols span b{min-width:0;font-weight:600;overflow-wrap:anywhere}#vols .off{opacity:.5}
+#vols{margin-top:14px}#vols label,.slide{display:block}#vols span,.slide span{display:flex;justify-content:space-between;gap:12px;padding-top:10px;font-weight:600;font-size:16px;color:var(--soft)}#vols span b,.slide span b{min-width:0;font-weight:600;overflow-wrap:anywhere}#vols .off{opacity:.5}
 input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:none;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:99px;background:linear-gradient(var(--lit),var(--lit)) 0/var(--v,0%) 100% no-repeat,#ffffff24}
 input[type=range]::-moz-range-track{height:12px;border-radius:99px;background:linear-gradient(var(--lit),var(--lit)) 0/var(--v,0%) 100% no-repeat,#ffffff24}
@@ -77,6 +77,14 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 @keyframes w{to{height:26px}}
 .pill{min-height:52px;padding:0 22px;border-radius:999px;background:#ffffff14;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:8px}
 .pill.on{background:var(--lit);color:var(--on-lit)}
+/* logos, and moving a station */
+.logo{width:44px;height:44px;flex:none;border-radius:12px;background:#fff;object-fit:contain;padding:3px;display:block;pointer-events:none}
+.letter{display:grid;place-items:center;background:#ffffff1f;color:var(--text);font-weight:700;font-size:18px;padding:0}
+.tile-top .right{display:flex;align-items:center;gap:8px;min-width:0}
+#stations .tile{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.tile.lifted{opacity:.3}.tile.over{outline:3px solid var(--text);outline-offset:3px}
+.tile.ghost{position:fixed;z-index:25;margin:0;pointer-events:none;scale:1.06;box-shadow:0 18px 44px #000a;transition:none}
+.hint{margin:12px 4px 0;font-size:15px;color:var(--soft)}
 /* find */
 .search{display:flex;align-items:center;gap:10px;height:56px;padding:0 6px 0 18px;border-radius:999px;background:#ffffff14;color:var(--soft)}
 .search:focus-within{outline:3px solid var(--gold)}
@@ -84,18 +92,42 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .search input::placeholder{color:var(--muted)}
 .search button{height:44px;padding:0 18px;border-radius:99px;background:var(--lit);color:var(--on-lit);font-weight:700;font-size:16px}
 #results{margin-top:12px}.none{padding:12px 4px;color:var(--soft)}
-.row{display:flex;align-items:center;gap:8px;min-height:68px;padding:6px 8px 6px 18px;border-radius:20px;background:#ffffff14;margin-bottom:8px}
-.row div{flex:1;min-width:0}.row b{display:block;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.row small{color:var(--muted);font-size:14px}
-.demo{margin:28px 4px 0;font-size:14px;color:var(--muted);text-align:center}.demo a{color:var(--soft);display:inline-block;padding:4px 0;overflow-wrap:anywhere}#more,#ver{font-size:16px;font-weight:600;padding:12px;text-decoration:none}#ver{display:block;margin:auto;color:var(--soft)}
+.row{display:flex;align-items:center;gap:8px;min-height:68px;padding:6px 8px 6px 12px;border-radius:20px;background:#ffffff14;margin-bottom:8px}
+.row div{flex:1;min-width:0}.row b{display:block;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.row small{color:var(--muted);font-size:14px}.row{gap:12px}.row .round+.round{margin-left:-4px}.row.tint{color:#fff;background:linear-gradient(110deg,var(--c1),var(--c2))}.row.tint small{color:inherit}.row.tint .round{background:#0000003d;color:#fff}.row.ink{color:#000}.row.ink .round{background:#00000024;color:#000}
+.demo{margin:28px 4px 0;font-size:14px;color:var(--muted);text-align:center}.demo a{color:var(--soft);display:inline-block;padding:4px 0;overflow-wrap:anywhere}
+/* settings: a screen over the home screen */
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;background:var(--glow),var(--bg);animation:up .14s ease-out}
+.bar{position:sticky;top:0;z-index:1;flex:none;display:flex;align-items:center;gap:14px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:var(--bg)}
+.bar h2{min-width:0;overflow-wrap:anywhere}.bar .pill{width:auto;margin:0;gap:4px;padding:0 20px 0 12px;flex:none;background:var(--fill)}
+.body{width:100%;max-width:672px;margin:0 auto;padding:4px 16px calc(48px + env(safe-area-inset-bottom))}
+.group h3{margin:26px 4px 8px;font-size:16px;font-weight:600;color:var(--muted)}
+.box{border-radius:24px;background:#ffffff14;overflow:hidden}
+.line{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:10px 18px;text-align:left}
+button.line:active,.line button.grow:active{transform:none}.line svg{color:var(--muted)}
+.box>*+*{border-top:1px solid #ffffff12}
+.grow{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}.grow b{display:block;font-weight:600;line-height:1.3}.grow small{display:block;color:var(--muted);font-size:14px;line-height:1.35}
+.grow .time{font-size:30px;font-weight:700;letter-spacing:-.6px;line-height:1.15;font-variant-numeric:tabular-nums}.dim{opacity:.55}
+.box .slide{padding:8px 18px 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.box .chips{padding:14px 18px}.body>.chips{margin-top:8px}
+.chip{min-height:48px;padding:0 18px;border-radius:99px;background:#ffffff14;font-weight:600;font-size:16px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.on{background:var(--lit);color:var(--on-lit)}.days{flex-wrap:nowrap;gap:4px}.days .chip{flex:1;min-width:0;padding:0}
+.switch{position:relative;flex:none;width:58px;height:48px}.switch::before,.switch::after{content:'';position:absolute;transition:.15s}
+.switch::before{inset:8px 0;border-radius:99px;background:#ffffff2e}.switch::after{top:12px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff}
+.switch[aria-checked=true]::before{background:#30b158}.switch[aria-checked=true]::after{left:30px}
+.field{display:block;width:100%;min-height:60px;padding:0 18px;border:0;border-radius:20px;background:#ffffff14;font-size:18px;-webkit-appearance:none;appearance:none}
+.field[type=time]{font-size:40px;font-weight:700;min-height:84px;font-variant-numeric:tabular-nums;color-scheme:dark}
+.sheet h3{margin:18px 4px 8px;font-size:16px;font-weight:600;color:var(--muted)}.sheet .slide{padding:4px}.sheet p{padding:4px;color:var(--soft)}
+.frame{position:relative;flex:1;min-height:0;display:flex}.frame iframe{flex:1;width:100%;border:0;background:var(--bg)}.frame .spin{position:absolute;left:50%;top:80px;margin-left:-10px}
 /* sheet, toast */
 .shade{position:fixed;inset:0;z-index:20;background:#0007}
 .sheet{position:fixed;z-index:21;left:0;right:0;bottom:0;max-height:88dvh;overflow:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:var(--sheet);animation:up .14s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .sheet header{display:flex;align-items:center;gap:12px;margin-bottom:14px}.sheet h2{flex:1;min-width:0;padding-left:4px;overflow-wrap:anywhere}
-.sheet .tile{min-height:104px}.danger{color:var(--danger);background:none}
+.sheet .tile{min-height:104px}.sheet.tall{height:min(88dvh,720px)}.danger{color:var(--danger);background:none}
 .toast{position:fixed;z-index:30;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,12px);width:max-content;max-width:90vw;padding:14px 24px;border-radius:24px;background:var(--text);color:var(--bg);font-weight:700;font-size:16px;text-align:center;opacity:0;pointer-events:none;transition:.15s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-@media(hover:hover){.round:hover,.tile:hover,.pill:hover{background:#ffffff1f}.tile.tint:hover{background:linear-gradient(150deg,var(--c1),var(--c2));filter:brightness(.93)}.tile.on:hover,.round.on:hover,.pill.on:hover,.big:hover{background:#fff}.tile.add:hover{background:#ffffff0d}}
+@media(hover:hover){.round:hover,.tile:hover,.pill:hover,.chip:hover,button.line:hover{background:#ffffff1f}.tile.tint:hover{background:linear-gradient(150deg,var(--c1),var(--c2));filter:brightness(.93)}.tile.on:hover,.round.on:hover,.chip.on:hover,.pill.on:hover,.big:hover{background:#fff}.tile.add:hover{background:#ffffff0d}}
 /* The speakers always fill their row, however many there are. */
 @media(max-width:599px){#speakers>:last-child:nth-child(odd){grid-column:1/-1}}
 @media(min-width:600px){.home{padding-left:24px;padding-right:24px}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}#speakers{grid-template-columns:repeat(auto-fit,minmax(30%,1fr))}#speakers:has(>:nth-child(4):last-child){grid-template-columns:1fr 1fr}.sheet{left:50%;right:auto;bottom:auto;top:50%;width:min(480px,92vw);translate:-50% -50%;border-radius:28px;padding:20px}}
@@ -112,7 +144,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 <body>
 <div class="home">
  <aside>
-  <time class="clock" id="clock"></time><p class="day" id="day"></p>
+  <div class="top"><time class="clock" id="clock"></time><button class="round" id="gear"></button></div><p class="day" id="day"></p>
   <section class="now">
    <div class="now-top"><div aria-live="polite"><h1 id="title"></h1><p id="line"></p></div><button class="round" id="power"></button></div>
    <div class="play"><button class="round" id="down"></button><button class="big" id="pause"></button><button class="round" id="up"></button></div>
@@ -121,25 +153,28 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
   <button class="pill on" id="fresh" hidden></button>
  </aside>
  <main>
-  <div class="head"><h2 id="hStations"></h2><button class="round" id="edit"></button></div>
+  <div class="head"><h2 id="hStations"></h2><button class="round" id="seek"></button><button class="round" id="edit"></button></div>
   <div class="tiles" id="stations"></div>
+  <p class="hint" id="hint" hidden></p>
   <section id="rooms"><div class="head"><h2 id="hRooms"></h2></div><div class="tiles" id="speakers"></div><button class="pill" id="together"></button></section>
-  <div class="head"><h2 id="hFind"></h2></div>
-  <form class="search" id="find"><span id="mag"></span><input id="q" type="search" autocomplete="off" enterkeyhint="search"><button id="go"></button></form>
-  <div id="results" aria-live="polite"></div>
   <p class="demo" id="demo" hidden></p>
-  <p class="demo"><a href="/reborn" id="more" hidden></a><button id="ver" hidden></button></p>
   <p class="demo">Gebaseerd op STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). <a href="https://github.com/JRpersonal/streborn" target="_blank" rel="noopener">github.com/JRpersonal/streborn</a>. Aangepast. Niet gemaakt door of samen met Bose. Het SoundTouch-icoon is van Bose.</p>
  </main>
 </div>
-<div id="sheet"></div><div class="toast" id="toast" role="status"></div>
+<div hidden><div id="finder"><form class="search" id="find"><span id="mag"></span><input id="q" type="search" autocomplete="off" enterkeyhint="search"><button id="go"></button></form><div id="results" aria-live="polite"></div></div></div>
+<div id="layers"></div><div id="sheet"></div><div class="toast" id="toast" role="status"></div>
 <script>
-{
+/* Inside Reborn's settings (a frame of ours), the link to another speaker must show Reborn there too, not this screen again. */
+if(self!==top&&/^(\d+\.){3}\d+$|\.local$/.test(location.hostname))location.replace('/reborn'+location.hash);
+else{
 const ICON=/*ICONS*/{};
-const T={off:'Uit',ready:'Kies een zender',tapOn:'Tik op een zender om te beginnen',play:'Afspelen',pause:'Pauze',on:'Zet aan',turnOff:'Zet uit',quieter:'Zachter',louder:'Harder',volume:'Volume',stations:'Zenders',edit:'Zenders wijzigen',done:'Klaar met wijzigen',empty:'Zender kiezen',rooms:'Speakers',here:'Deze speaker',open:'Tik om te bedienen',gone:'Niet bereikbaar',joined:'Speelt mee',together:'Overal afspelen',apart:'Weer apart afspelen',find:'Zender zoeken',search:'Zoek',ph:'Bijvoorbeeld NPO Radio 2',none:'Niets gevonden. Probeer een andere naam.',busy:'Zoeken...',offline:'Geen verbinding met de speaker.',wait:'Verbinden...',moment:'Even geduld',hello:'De speaker zoeken',fail:'Dat lukte niet. Probeer het nog eens.',keep:'Bewaren',where:'Op welke knop?',close:'Sluiten',saved:n=>`Bewaard op knop ${n}`,notSaved:n=>`Bewaren op knop ${n} lukte niet. Probeer het nog eens.`,saving:'Bewaren...',replace:'Andere zender kiezen',remove:'Weghalen',removed:n=>`Knop ${n} is leeg`,free:'Leeg',bt:'Bluetooth',aux:'Kabel (AUX)',more:'Meer instellingen (wekker, Spotify, updates)',fresh:'Nieuw scherm klaar. Bijwerken',freshing:'Bijwerken...',ver:'Over dit scherm',made:d=>`Dit scherm is van ${d}.`,newest:'Je hebt het nieuwste scherm.',noNet:'Kon niet kijken of er iets nieuws is.',program:'Er is een nieuw scherm, maar daarvoor is eerst een nieuw installatieprogramma nodig.',prev:'Vorige scherm terugzetten',partly:n=>`Niet gelukt op ${n}. Probeer het zo nog eens.`,demo:'Voorbeeld met verzonnen speakers en een korte zenderlijst. Er klinkt geen geluid.'};
+const T={off:'Uit',ready:'Kies een zender',tapOn:'Tik op een zender om te beginnen',play:'Afspelen',pause:'Pauze',on:'Zet aan',turnOff:'Zet uit',quieter:'Zachter',louder:'Harder',volume:'Volume',stations:'Zenders',edit:'Zenders wijzigen',done:'Klaar met wijzigen',empty:'Zender kiezen',rooms:'Speakers',here:'Deze speaker',open:'Tik om te bedienen',gone:'Niet bereikbaar',joined:'Speelt mee',together:'Overal afspelen',apart:'Weer apart afspelen',find:'Zender zoeken',findFor:n=>`Zender voor knop ${n}`,move:'Verplaatsen',moveTo:'Naar welke knop?',hint:'Tik op een zender om hem te wijzigen. Houd hem vast en sleep hem om te ruilen.',search:'Zoek',ph:'Bijvoorbeeld NPO Radio 2',none:'Niets gevonden. Probeer een andere naam.',busy:'Zoeken...',offline:'Geen verbinding met de speaker.',wait:'Verbinden...',moment:'Even geduld',hello:'De speaker zoeken',fail:'Dat lukte niet. Probeer het nog eens.',keep:'Bewaren',where:'Op welke knop?',close:'Sluiten',saved:n=>`Bewaard op knop ${n}`,notSaved:n=>`Bewaren op knop ${n} lukte niet. Probeer het nog eens.`,saving:'Bewaren...',replace:'Andere zender kiezen',remove:'Weghalen',removed:n=>`Knop ${n} is leeg`,free:'Leeg',bt:'Bluetooth',aux:'Kabel (AUX)',more:'Meer instellingen',moreSub:'Spotify, wifi en al het andere. Gebruik daar niet de knop voor updates: die haalt dit scherm weg.',settings:'Instellingen',back:'Terug',
+ sleep:'Slaaptimer',sleepOff:'Uit',sleepAt:t=>`Gaat uit om ${t}`,sleepNone:'De muziek stopt vanzelf na',min:n=>`${n} min`,alarms:'Wekker',addAlarm:'Wekker toevoegen',newAlarm:'Nieuwe wekker',changeAlarm:'Wekker wijzigen',days:'Dagen',station:'Zender',every:'Elke dag',work:'Werkdagen',weekend:'Weekend',asIs:'Zoals het staat',autoOff:n=>`Gaat na ${n} minuten vanzelf weer uit.`,offAt:t=>`Gaat om ${t} vanzelf weer uit.`,noKeys:'Bewaar eerst een zender op een knop. Daarna kun je hem als wekker kiezen.',noKey:'Op die knop staat geen zender meer. Kies een andere zender.',noClock:'De speaker weet nog niet hoe laat het is. De wekker gaat pas af als dat goed staat.',pickDay:'Kies minstens een dag.',
+ sound:'Geluid',bass:'Lage tonen',normal:'Normaal',limit:'Hoogste volume',noLimit:'Geen grens',speaker:'Speaker',name:'Naam',nightClock:'Klok tonen als hij uit staat',restart:'Opnieuw opstarten',restartSure:'De muziek stopt. Na een paar minuten doet de speaker het weer. Laat de stekker erin zitten.',restarting:'De speaker start opnieuw op.',screen:'Scherm',verSub:'Versie, bijwerken en vorige scherm',key:n=>`Knop ${n}`,fresh:'Nieuw scherm klaar. Bijwerken',freshing:'Bijwerken...',ver:'Over dit scherm',made:d=>`Dit scherm is van ${d}.`,newest:'Je hebt het nieuwste scherm.',noNet:'Kon niet kijken of er iets nieuws is.',program:'Er is een nieuw scherm, maar daarvoor is eerst een nieuw installatieprogramma nodig.',prev:'Vorige scherm terugzetten',partly:n=>`Niet gelukt op ${n}. Probeer het zo nog eens.`,demo:'Voorbeeld met verzonnen speakers en een korte zenderlijst. Er klinkt geen geluid.'};
 /* The tile colours; yellow carries black text. */
 const TINT=[['#1b74d5','#0357b1'],['#d53c45','#b0182d'],['#1d6746','#004b2d'],['#fedb86','#f5c542',1],['#8644c1','#6923a2'],['#138282','#006565']];
 const $=i=>document.getElementById(i);
+const FINDER=$('finder'),Q=$('q'),FOUND=$('results'),GO=$('go'),FIND=$('find'),ST=$('stations');
 const el=(tag,cls,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids.filter(k=>k!=null));return e};
 const ic=n=>{const s=el('span');s.innerHTML=ICON[n]||'';return s.firstChild||s};
 const spin=()=>{const s=el('span','spin');s.style.animationDelay=-(Date.now()%800)+'ms';return s};
@@ -158,7 +193,7 @@ async function call(path,method='GET',body){
 function pretend(){
   const list=[['NPO Radio 2','NL',192],['Radio 538','NL',128],['Sky Radio','NL',128],['NPO Klassiek','NL',192],['Qmusic','NL',128],['100% NL','NL',128],['NPO Radio 1','NL',192],['Sublime','NL',192],['Classic FM','GB',128],['Jazz24','US',256]].map(([name,countrycode,bitrate],i)=>({stationuuid:'d'+i,name,countrycode,bitrate,codec:'MP3',url_resolved:'http://example.invalid/'+i}));
   const keys={};for(let n=1;n<5;n++)keys[n]={slot:n,name:list[n-1].name,stream_url:list[n-1].url_resolved,type:'radio'};
-  const s={source:'UPNP',playStatus:'PLAY_STATE',presetSlot:1,station:list[0].name,volume:28,other:18,group:false};
+  const s={source:'UPNP',playStatus:'PLAY_STATE',presetSlot:1,station:list[0].name,volume:28,other:18,group:false,off:0,bass:0,max:0,clock:false,alarms:[{id:'a',enabled:true,hour:7,minute:0,days:[1,2,3,4,5],slot:1,volume:20,autoOff:60,snooze:9,fadeIn:true}]};
   const songs={1:'Fleetwood Mac - Dreams',4:'Erik Satie - Gymnopédie No. 1'};
   return async(path,method,b)=>{
     await new Promise(r=>setTimeout(r,120));const p=path.split('?')[0];let m;
@@ -178,6 +213,13 @@ function pretend(){
     if(p==='/api/pause')s.playStatus='PAUSE_STATE';if(p==='/api/resume')s.playStatus='PLAY_STATE';
     if(p==='/api/box/power')s.source=b.on?'UPNP':'STANDBY';
     if(p==='/api/recent')return[];
+    if(p==='/api/box/sleep'){if(method!=='GET')s.off=b?.minutes?Date.now()+b.minutes*6e4:0;return s.off?{active:true,remainingSec:(s.off-Date.now())/1e3,minutes:b?.minutes}:{active:false}}
+    if(p==='/api/alarms'){if(method==='PUT')s.alarms=b.alarms.map((a,i)=>({...a,id:a.id||'n'+Date.now()+i}));return{zone:'Europe/Amsterdam',alarms:structuredClone(s.alarms),skipDates:[],rev:1,status:{clockTrusted:true}}}
+    if(p==='/api/box/settings')return{bass:{target:s.bass,min:-9,max:0,step:1,available:true}};
+    if(p==='/api/box/bass'){s.bass=b.value;return b}
+    if(p==='/api/box/max-volume'){if(b)s.max=b.volume;return{supported:true,volume:s.max}}
+    if(p==='/api/box/standby-clock'){if(b)s.clock=b.enabled;return{supported:true,hasClock:true,firmware:{enabled:s.clock}}}
+    if(p==='/api/box/name')return{name:b.name};
     if(p==='/api/peers')return[{name:'Keuken',url:'#',ip:'192.0.2.11',deviceID:'B',reachable:true}];
     if(p==='/api/box/zone'){if(method==='POST')s.group=true;if(method==='DELETE')s.group=false;return{ok:true}}
     return{ok:true};
@@ -185,7 +227,7 @@ function pretend(){
 }
 
 /* ---- state ---- */
-let me={},np={},song='',vols={},keys=[],peers=[],zone=null,edit=false,busy=0,hold={},wanted=0,misses=0,lost=false,met=false,zhold=0,settle=0;
+let me={},np={},song='',vols={},keys=[],peers=[],zone=null,edit=false,busy=0,hold={},wanted=0,misses=0,lost=false,met=false,zhold=0,settle=0,acts=0;
 const isOn=()=>!!np.source&&np.source!=='STANDBY';
 const playing=()=>isOn()&&!['PAUSE_STATE','STOP_STATE'].includes(np.playStatus);
 const inGroup=p=>!!zone&&zone.some(m=>!m.isSelf&&((p.deviceID&&m.deviceID===p.deviceID)||(p.ip&&m.ip===p.ip)));
@@ -211,7 +253,7 @@ async function look(all){
   draw();
 }
 async function act(first,...a){
-  busy++;first?.();draw();
+  busy++;acts++;first?.();draw();
   try{await call(...a);settle=Date.now()+2600;return true} /* the speaker reports its old state for up to 2 s */
   catch(e){console.warn(e);settle=0;toast(e.status?T.fail:T.offline);return false}
   finally{busy--;setTimeout(()=>look(true),settle?2700:300)}
@@ -229,10 +271,10 @@ function draw(){
   $('pause').replaceChildren(...(wait?[spin(),T.wait]:[ic(p?'pause':'play'),p?T.pause:T.play]));
   $('pause').classList.toggle('wait',wait);$('pause').setAttribute('aria-busy',wait);
   for(const i of['down','up'])$(i).disabled=!on||wait;
-  for(const i of['pause','power','edit'])$(i).disabled=wait;
+  for(const i of['pause','power','edit','seek'])$(i).disabled=wait;$('hint').hidden=!edit;
   sliders(on&&!wait);
   $('edit').classList.toggle('on',edit);label($('edit'),edit?'check':'pencil',edit?T.done:T.edit);
-  $('stations').replaceChildren(...[1,2,3,4,5,6].map(n=>met?stationTile(n,key(n),p&&+np.presetSlot===n):el('div','tile wait')));
+  if(!press&&Date.now()>calm)paintStations([1,2,3,4,5,6].map(n=>met?stationTile(n,key(n),p&&+np.presetSlot===n):el('div','tile wait')));
   $('rooms').hidden=!peers.length;
   const mine=el('button','tile on',el('span','tile-top',ic('speaker'),p?wave():null),el('b','',me.friendlyName||T.here),el('small','',T.here));mine.setAttribute('aria-current','true');
   $('speakers').replaceChildren(mine,...peers.map(r=>{const g=inGroup(r),t=el('button','tile'+(g?' on':''),el('span','tile-top',ic('speaker'),g&&p?wave():null),el('b','',r.name),el('small','',r.reachable===false?T.gone:g?T.joined:T.open));
@@ -240,8 +282,12 @@ function draw(){
   $('together').hidden=!peers.some(r=>r.reachable!==false&&r.deviceID)&&!grouped();
   $('together').replaceChildren(ic('users'),grouped()?T.apart:T.together);$('together').classList.toggle('on',grouped());
 }
+/* Only when something changed: a redraw under a finger would lose the press. */
+let drawn='';
+function paintStations(l){const now=l.map(t=>t.outerHTML).join('');if(now!==drawn||ST.childElementCount!==l.length){drawn=now;ST.replaceChildren(...l)}}
 function stationTile(n,k,live){
-  const c=TINT[n-1],t=el('button','tile'+(!k?' add':live?' on':' tint'+(c[2]?' ink':'')),el('span','tile-top',String(n),k?.saving?spin():!k?ic('plus'):edit?ic('pencil'):live?wave():null),el('b','',k?k.name:T.empty));
+  const g=k&&logo(k,true,draw),c=g?.c||TINT[n-1],i=k?.saving?spin():!k?ic('plus'):edit?ic('pencil'):live?wave():null;
+  const t=el('button','tile'+(!k?' add':live?' on':' tint'+(c[2]?' ink':'')),el('span','tile-top',String(n),el('span','right',i,g?picture(g):null)),el('b','',k?k.name:T.empty));
   t.style.cssText=`--c1:${c[0]};--c2:${c[1]}`;
   if(k?.saving){t.setAttribute('aria-busy',true);t.setAttribute('aria-label',`${k.name}. ${T.saving}`)}
   t.onclick=()=>k?.saving?0:!k?find(n):edit?change(n,k):act(()=>{np={source:'UPNP',playStatus:'PLAY_STATE',presetSlot:n};song=''},'/api/play/'+n,'POST');
@@ -254,45 +300,179 @@ let back;
 function sheet(title,...kids){
   back=document.activeElement;const x=el('button','round');label(x,'x',T.close);x.onclick=shut;
   const s=el('div','sheet',el('header','',el('h2','',title),x),...kids),sh=el('div','shade');s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');s.setAttribute('aria-label',title);sh.onclick=shut;
-  $('sheet').replaceChildren(sh,s);document.querySelector('.home').inert=true;x.focus();
+  $('sheet').replaceChildren(sh,s);cover();x.focus();return s;
 }
-function shut(){$('sheet').replaceChildren();document.querySelector('.home').inert=false;back?.focus?.()}
-addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').firstChild)shut()});
+function shut(){$('sheet').replaceChildren();cover();back?.focus?.()}
+addEventListener('keydown',e=>{if(e.key==='Escape')$('sheet').firstChild?shut():leave()});
+/* Whole screens over the home screen. The phone's own back button closes them too. */
+const layers=[];history.scrollRestoration='manual';
+function cover(){const sh=!!$('sheet').firstChild;document.querySelector('.home').inert=sh||!!layers.length;layers.forEach((l,i)=>l.box.inert=sh||i<layers.length-1);document.documentElement.style.overflow=layers.length?'hidden':''}
+function layer(title,body,gone){
+  const from=document.activeElement,b=el('button','pill',ic('chevron-left'),T.back),box=el('div','screen',el('header','bar',b,el('h2','',title)),body);
+  b.onclick=leave;box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',title);
+  $('layers').append(box);layers.push({box,from,gone});history.pushState({layers:layers.length},'');cover();b.focus({preventScroll:true});
+}
+function drop(){const l=layers.pop();l.box.remove();cover();l.from?.focus?.({preventScroll:true});l.gone?.()}
+/* Going back can land inside the frame instead; then close it all the same. */
+function leave(){const l=layers.at(-1);if(!l||l.going)return;l.going=true;history.back();setTimeout(()=>{if(!layers.includes(l))return;while(layers.includes(l))drop();if(history.state?.layers>layers.length)history.back()},200)}
+addEventListener('popstate',e=>{
+  if($('sheet').firstChild&&layers.length){shut();history.pushState({layers:layers.length},'');return}
+  const n=e.state?.layers||0;while(layers.length>n)drop();
+});
 const pill=(t,f,c='')=>{const b=el('button','pill '+c,t);b.onclick=f;return b};
-function change(n,k){sheet(k.name,pill(T.replace,()=>{shut();find(n)}),pill(T.remove,async()=>{shut();if(await act(()=>{keys=keys.filter(x=>+x.slot!==n)},'/api/presets/'+n,'DELETE'))toast(T.removed(n))},'danger'))}
-function where(st){
+function change(n,k){sheet(k.name,pill(T.replace,()=>{shut();find(n)}),pill(T.move,()=>choose(T.moveTo,to=>swap(n,to),n)),pill(T.remove,async()=>{shut();if(await act(()=>{keys=keys.filter(x=>+x.slot!==n)},'/api/presets/'+n,'DELETE'))toast(T.removed(n))},'danger'))}
+function choose(title,f,not){
   const g=el('div','tiles');
-  for(let n=1;n<7;n++){const k=key(n),t=stationTile(n,k,false);if(n===wanted){t.classList.remove('add','tint','ink');t.classList.add('on')}t.querySelector('b').textContent=k?k.name:T.free;t.disabled=!!k?.saving;t.onclick=()=>{shut();save(n,st)};g.append(t)}
-  sheet(T.where,g);
+  for(let n=1;n<7;n++){const k=key(n),t=stationTile(n,k,false);t.querySelector('b').textContent=k?k.name:T.free;t.disabled=!!k?.saving||n===not;t.onclick=()=>{shut();f(n)};g.append(t)}
+  sheet(title,g);
 }
-/* Straight back to the stations; the speaker saves in the background, one station after the other. */
+/* Changes to the six buttons show at once; the speaker saves them in the background, one after the other. */
 let queue=Promise.resolve();
-function save(n,st){
-  const url=st.url_resolved||st.url,b={slot:n,type:'radio',name:st.name.trim(),stream_url:url,art:/^https?:/.test(st.favicon||'')?st.favicon:'',codec:st.codec||'',homepage:st.homepage||''};if(st.bitrate)b.bitrate=st.bitrate;
-  const mine={...b,saving:true},from=[1,2,3,4,5,6].find(x=>x!==n&&key(x)?.stream_url===url&&!key(x).saving);
-  pending.set(n,mine);if(from)pending.set(from,null);
-  wanted=0;edit=false;turn++;$('results').replaceChildren();$('q').value='';$('q').blur();draw();
-  $('stations').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+const listOf=x=>Array.isArray(x)?x:Object.values(x||{});
+function later(slots,job,good,bad,light){
+  const mine=slots.map(n=>pending.get(n));draw();
   queue=queue.then(async()=>{
-    let moved=from;
-    try{
-      try{await call('/api/presets/'+n,'PUT',b)}
-      catch(e){ /* a station sits on one button at a time: move it here */
-        if(e.status!==409||e.body?.code!=='already-on-slot')throw e;
-        if(+e.body.slot!==n)await call('/api/box/preset-move','POST',{from:moved=+e.body.slot,to:n});
-      }
-      keys=[...keys.filter(k=>+k.slot!==n&&+k.slot!==moved),b];
-      const now=await quiet('/api/presets');if(now)keys=Array.isArray(now)?now:Object.values(now);
-      toast(T.saved(n));
-    }catch(e){console.warn(e);toast(e.status?T.notSaved(n):T.offline)}
-    if(pending.get(n)===mine)pending.delete(n);
-    if(from&&pending.get(from)===null)pending.delete(from);
+    try{await job();const now=await quiet('/api/presets');if(now)keys=listOf(now);if(good)toast(good);if(light)relight(light)}
+    catch(e){console.warn(e);if(settle===Infinity)settle=0;toast(e.status?bad:T.offline)}
+    slots.forEach((n,i)=>{if(pending.get(n)===mine[i])pending.delete(n)});
     draw();
   });
 }
+/* A station that moved takes its alarms along, and keeps its light when it is the one playing. */
+const holdLight=to=>{if(to){np={...np,presetSlot:to};settle=Infinity}};
+async function follow(map){
+  const d=await quiet('/api/alarms');
+  if(d?.alarms?.some(a=>map[a.slot]))await putAlarms(l=>l.forEach(a=>{a.slot=map[a.slot]||a.slot}));
+}
+/* The speaker plays by button number, so start the station again from its new button; unless somebody chose something else by now. */
+async function relight(to){
+  const mine=acts,rest=ms=>new Promise(r=>setTimeout(r,ms));
+  while(busy&&mine===acts)await rest(200);
+  for(let i=0;i<6&&mine===acts;i++){
+    holdLight(to);draw();const s=await quiet('/api/nowplaying');
+    if(+s?.presetSlot===to)break;
+    if(s?.playStatus==='PLAY_STATE'&&s.presetSlot&&mine===acts){await quiet('/api/play/'+to,'POST');break}
+    if(s?.playStatus==='PAUSE_STATE')break;
+    await rest(800);
+  }
+  if(settle===Infinity)settle=Date.now()+2600;
+}
+function save(n,st){
+  const url=st.url_resolved||st.url,b={slot:n,type:'radio',name:st.name.trim(),stream_url:url,art:/^https?:/.test(st.favicon||'')?st.favicon:'',codec:st.codec||'',homepage:st.homepage||''};if(st.bitrate)b.bitrate=st.bitrate;
+  const from=[1,2,3,4,5,6].find(x=>x!==n&&key(x)?.stream_url===url&&!key(x).saving),light=from&&+np.presetSlot===from?n:0;
+  pending.set(n,{...b,saving:true});if(from)pending.set(from,null);
+  holdLight(light);wanted=0;edit=false;turn++;FOUND.replaceChildren();Q.value='';
+  ST.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  later(from?[n,from]:[n],async()=>{
+    try{await call('/api/presets/'+n,'PUT',b)}
+    catch(e){ /* a station sits on one button at a time: move it here */
+      if(e.status!==409||e.body?.code!=='already-on-slot')throw e;
+      const was=+e.body.slot;if(was!==n){await call('/api/box/preset-move','POST',{from:was,to:n});await follow({[was]:n})}
+    }
+  },T.saved(n),T.notSaved(n),light);
+}
+/* Two buttons change places; to an empty one the station just moves. */
+function swap(from,to){
+  const a=key(from),b=key(to);if(!a||a.saving||b?.saving||from===to)return;
+  const live=+np.presetSlot,light=live===from?to:b&&live===to?from:0;
+  pending.set(to,{...a,slot:to,saving:true});pending.set(from,b?{...b,slot:from,saving:true}:null);holdLight(light);
+  later([from,to],async()=>{
+    const now=listOf(await call('/api/presets')),x=now.find(k=>+k.slot===from),y=now.find(k=>+k.slot===to);if(!x)throw Object.assign(new Error('gone'),{status:404});
+    if(y)await call('/api/presets','PUT',[{...x,slot:to},{...y,slot:from}]);else await call('/api/box/preset-move','POST',{from,to});
+    await follow(y?{[from]:to,[to]:from}:{[from]:to});
+  },'',T.fail,light);
+}
+/* Press and hold a station, then drag it to another button. */
+let press=null,swallow=false,calm=0; /* calm: the click after a press must still find its tile */
+const slotAt=(x,y)=>[...ST.children].indexOf(document.elementFromPoint(x,y)?.closest('#stations>.tile'))+1;
+function lift(){
+  const{t}=press,r=t.getBoundingClientRect(),g=t.cloneNode(true);g.classList.add('ghost');g.setAttribute('aria-hidden',true);
+  g.style.cssText+=`;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;document.body.append(g);
+  t.classList.add('lifted');press.ghost=g;navigator.vibrate?.(12);
+}
+function let_go(ok){
+  if(!press)return;const{n,over,ghost,timer,t}=press;clearTimeout(timer);press=null;
+  t.classList.remove('lifted');ST.querySelector('.over')?.classList.remove('over');
+  if(ghost){ghost.remove();swallow=true;setTimeout(()=>swallow=false,80);if(ok&&over)swap(n,over)}
+  if(ghost)draw();else{calm=Date.now()+60;setTimeout(draw,70)}
+}
+ST.addEventListener('pointerdown',e=>{
+  const t=e.target.closest('.tile'),n=[...ST.children].indexOf(t)+1,k=n&&key(n);if(e.button||press||!k||k.saving)return;
+  press={n,t,x:e.clientX,y:e.clientY,timer:setTimeout(lift,380)};
+});
+addEventListener('pointermove',e=>{
+  if(!press)return;const dx=e.clientX-press.x,dy=e.clientY-press.y;
+  if(!press.ghost){if(Math.hypot(dx,dy)>10)let_go();return}
+  press.ghost.style.translate=`${dx}px ${dy}px`;
+  const o=slotAt(e.clientX,e.clientY),n=o&&o!==press.n&&!key(o)?.saving?o:0;
+  if(n!==press.over){ST.querySelector('.over')?.classList.remove('over');if(n)ST.children[n-1].classList.add('over');press.over=n}
+});
+addEventListener('pointerup',()=>let_go(true));addEventListener('pointercancel',()=>let_go());addEventListener('blur',()=>let_go());
+ST.addEventListener('touchmove',e=>{if(press?.ghost)e.preventDefault()},{passive:false}); /* drag, do not scroll */
+ST.addEventListener('contextmenu',e=>{if(press)e.preventDefault()});
+ST.addEventListener('click',e=>{if(swallow){swallow=false;e.stopPropagation();e.preventDefault()}},true);
+
+/* ---- logos: through the speaker's own relay, which also lets us read the colours ---- */
+const DAY=864e5,logos=new Map(),jobs=[];let running=0,kept={};
+try{kept=JSON.parse(localStorage.getItem('logos')||'{}')}catch{}
+const b64=u=>btoa(String.fromCharCode(...new TextEncoder().encode(u))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function addresses(st,own){
+  const u=st.art||st.favicon||'',l=[];
+  if(own&&st.homepage)try{l.push('/art?to=browser&home='+encodeURIComponent(new URL(st.homepage).hostname))}catch{}
+  if(/^https?:/.test(u))l.push('/art?to=browser&u='+b64(u),u);
+  return l;
+}
+const picture=g=>{const i=el('img','logo');i.alt='';i.decoding='sync';i.draggable=false;i.src=g.src;return i};
+/* The logo when it is known; else null, and `done` once it is. */
+function logo(st,own,done,wanted=()=>true){
+  const list=demo?[]:addresses(st,own),id=list.join(' ');if(!list.length)return null;
+  let g=logos.get(id);
+  if(!g&&kept[id]?.until>Date.now())logos.set(id,g={...kept[id],ready:true});
+  if(g?.ready){if(own&&!kept[id])keep(id,g);return g.src?g:null}
+  if(g){if(!g.done.includes(done))g.done.push(done)}
+  else{logos.set(id,g={done:[done]});jobs[own?'unshift':'push']({id,list,own,wanted});work()}
+  return null;
+}
+function keep(id,{src,c,until}){kept[id]={src,c,until};kept=Object.fromEntries(Object.entries(kept).sort((a,b)=>b[1].until-a[1].until).slice(0,40));try{localStorage.setItem('logos',JSON.stringify(kept))}catch{}}
+/* Two at a time, so a list full of logos never keeps the speaker from its buttons. */
+async function work(){
+  if(running>=2)return;const j=jobs.shift();if(!j)return;
+  if(!j.wanted()){logos.delete(j.id);work();return}
+  running++;const g=logos.get(j.id),found=await firstOf(j.list).catch(()=>null),r={src:found?.src||'',c:found?.c||null,until:Date.now()+(found?14:1)*DAY};
+  running--;logos.set(j.id,{...r,ready:true});
+  if(j.own)keep(j.id,r);
+  for(const f of g.done)f();work();
+}
+const load=(src,cors)=>new Promise((ok,no)=>{const i=new Image(),t=setTimeout(()=>{i.src='';no()},9000);if(cors)i.crossOrigin='anonymous';i.onload=()=>{clearTimeout(t);i.naturalWidth&&i.naturalWidth<16?no():ok(i)};i.onerror=()=>{clearTimeout(t);no()};i.src=src});
+async function firstOf(list){
+  for(const src of list)for(const cors of src[0]==='/'?[false]:[true,false])try{return{src,c:shades(colour(await load(src,cors)))}}catch{}
+  return null;
+}
+/* The colour that stands out most in a logo; black logos get a dark grey, white ones nothing. */
+function colour(img){
+  let d;try{const c=el('canvas');c.width=c.height=40;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,40,40);d=x.getImageData(0,0,40,40).data}catch{return null}
+  const bins=Array.from({length:24},()=>[0,0,0,0,0]);let all=0,dark=0;
+  for(let i=0;i<d.length;i+=4){
+    if(d[i+3]<200)continue;const r=d[i],g=d[i+1],b=d[i+2],hi=Math.max(r,g,b),ch=hi-Math.min(r,g,b);all++;if(hi<70)dark++;
+    if(ch<46||hi<60)continue;
+    const h=(hi===r?(g-b)/ch+6:hi===g?(b-r)/ch+2:(r-g)/ch+4)%6,o=bins[Math.floor(h*4)%24];o[0]+=ch;o[1]+=r*ch;o[2]+=g*ch;o[3]+=b*ch;o[4]++;
+  }
+  if(!all)return null;
+  const best=bins.reduce((a,b)=>b[0]>a[0]?b:a);
+  if(best[4]>all*.03)return[1,2,3].map(i=>best[i]/best[0]);
+  return dark>all*.4?[52,57,67]:null;
+}
+/* Two shades for a tile, dark enough for white words, or light with black ones. */
+function shades(c){
+  if(!c)return null;
+  const lum=c=>c.map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0),mul=(c,k)=>c.map(v=>v*k),css=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+  if(lum(c)>.3)return[css(c),css(mul(c,.9)),1];
+  while(1.05/(lum(c)+.05)<4.6)c=mul(c,.95);
+  return[css(c),css(mul(c,.74))];
+}
 
 /* ---- finding stations: the browser asks the public station list itself ---- */
-function find(n){wanted=n;$('find').scrollIntoView({block:'center'});$('q').focus()}
+function find(n){wanted=n;sheet(n?T.findFor(n):T.find,FINDER).classList.add('tall');Q.focus()}
 async function stationsNamed(q){
   if(demo)return call('/search','GET',q);
   for(const h of['all','de1'])try{
@@ -302,14 +482,22 @@ async function stationsNamed(q){
   throw new Error('stations');
 }
 let turn=0;
-$('find').onsubmit=async e=>{e.preventDefault();const q=$('q').value.trim(),mine=++turn;if(!q)return;$('results').replaceChildren(el('p','none',T.busy));
-  let l;try{l=await stationsNamed(q)}catch{if(mine===turn)$('results').replaceChildren(el('p','none',T.fail));return}
-  if(mine!==turn)return;
-  $('results').replaceChildren(...(l.length?l.map(s=>{
-    const a=el('button','round'),b=el('button','round');label(a,'play',`${T.play}: ${s.name}`);label(b,'plus',`${T.keep}: ${s.name}`);
-    a.onclick=()=>act(()=>{np={source:'UPNP',playStatus:'PLAY_STATE',station:s.name};song=''},'/api/play','POST',{url:s.url_resolved||s.url,title:s.name,icon:s.favicon||'',codec:s.codec||''});
-    b.onclick=()=>where(s);
-    return el('div','row',el('div','',el('b','',s.name.trim()),el('small','',[s.countrycode,s.bitrate&&s.bitrate+' kbps'].filter(Boolean).join(', '))),a,b)}):[el('p','none',T.none)]))};
+FIND.onsubmit=async e=>{
+  e.preventDefault();clearTimeout(typing);const q=Q.value.trim(),mine=++turn;if(!q)return;if(!FOUND.querySelector('.row'))FOUND.replaceChildren(el('p','none',T.busy));
+  let l;try{l=await stationsNamed(q)}catch{if(mine===turn)FOUND.replaceChildren(el('p','none',T.fail));return}
+  if(mine===turn)FOUND.replaceChildren(...(l.length?l.map(found):[el('p','none',T.none)]));
+};
+/* A logo is only fetched for a row that is on the screen. */
+const seen=new IntersectionObserver(l=>{for(const x of l)if(x.isIntersecting){seen.unobserve(x.target);x.target.dress()}});
+function found(s){
+  const name=s.name.trim(),a=el('button','round'),b=el('button','round'),first=el('span','logo letter',(name.match(/[\p{L}\p{N}]/u)||['?'])[0].toUpperCase());label(a,'play',`${T.play}: ${name}`);label(b,'plus',`${T.keep}: ${name}`);
+  a.onclick=async()=>{for(const x of FOUND.querySelectorAll('.hears')){x.classList.remove('hears');x.replaceChildren(ic('play'))}a.classList.add('hears');a.replaceChildren(spin());
+    const ok=await act(()=>{np={source:'UPNP',playStatus:'PLAY_STATE',station:name};song=''},'/api/play','POST',{url:s.url_resolved||s.url,title:name,icon:s.favicon||'',codec:s.codec||''});if(a.classList.contains('hears'))a.replaceChildren(ok?wave():ic('play'))};
+  b.onclick=()=>{const n=wanted;if(n){shut();save(n,s)}else choose(T.where,n=>save(n,s))};
+  const row=el('div','row',first,el('div','',el('b','',name),el('small','',[s.countrycode,s.bitrate&&s.bitrate+' kbps'].filter(Boolean).join(', '))),a,b);
+  row.dress=()=>{const g=logo(s,false,row.dress,()=>row.isConnected);if(!g||!first.isConnected)return;first.replaceWith(picture(g));if(g.c){row.classList.add('tint');row.classList.toggle('ink',!!g.c[2]);row.style.cssText=`--c1:${g.c[0]};--c2:${g.c[1]}`}};
+  seen.observe(row);return row;
+}
 
 /* ---- controls ---- */
 $('power').onclick=()=>{const on=!isOn();act(()=>{np=on?{source:'UPNP'}:{source:'STANDBY'};song=''},'/api/box/power','POST',{on})};
@@ -340,9 +528,103 @@ function setVol(ip,v){
 const step=d=>{for(const ip of['me',...peers.filter(inGroup).map(r=>r.ip)])if(vols[ip]>=0)setVol(ip,vols[ip]+d)};
 $('down').onclick=()=>step(-3);$('up').onclick=()=>step(3);
 $('edit').onclick=()=>{edit=!edit;draw()};
-$('q').oninput=()=>{if(!$('q').value)$('results').replaceChildren()};
+let typing;
+Q.oninput=()=>{clearTimeout(typing);if(Q.value.trim().length<2){turn++;FOUND.replaceChildren();return}typing=setTimeout(()=>FIND.requestSubmit(),400)};
+$('seek').onclick=()=>find(0);
 $('together').onclick=()=>grouped()?act(()=>{zone=[];zhold=Date.now()+4000},'/api/box/zone','DELETE')
   :act(()=>{zhold=Date.now()+4000;zone=[{isSelf:true},...peers.filter(r=>r.reachable!==false)]},'/api/box/zone','POST',{mode:'native',slaves:peers.filter(r=>r.reachable!==false&&r.deviceID&&r.ip).map(r=>({deviceID:r.deviceID,ip:r.ip}))});
+
+/* ---- settings ---- */
+const DAYS=[[1,'ma'],[2,'di'],[3,'wo'],[4,'do'],[5,'vr'],[6,'za'],[0,'zo']];
+const hhmm=(h,m)=>String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
+const btn=(c,f,...kids)=>{const b=el('button',c,...kids);b.onclick=f;return b};
+const words=(b,small)=>[el('b','',b),small?el('small','',small):null];
+const line=(b,small,f)=>btn('line',f,el('span','grow',...words(b,small)),ic('chevron-right'));
+const chips=(c,list,now,f)=>{const box=el('div','chips '+c);for(const[v,t]of list){const b=btn('chip'+(now(v)?' on':''),()=>{f(v);for(const x of box.children)x.paint()},t);b.paint=()=>{b.classList.toggle('on',!!now(v));b.setAttribute('aria-pressed',!!now(v))};b.paint();box.append(b)}return box};
+function toggle(name,on,f){
+  const b=btn('switch',async()=>{const v=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',v);b.disabled=true;if(!await f(v))b.setAttribute('aria-checked',!v);b.disabled=false});
+  b.setAttribute('role','switch');b.setAttribute('aria-checked',!!on);b.setAttribute('aria-label',name);return b;
+}
+function slide(name,v,min,max,step,show,f){
+  const o=el('i'),i=el('input');Object.assign(i,{type:'range',min,max,step});i.value=v;o.style.fontStyle='normal';i.setAttribute('aria-label',name);
+  const paint=x=>{o.textContent=show(x);i.style.setProperty('--v',(+i.value-min)/(max-min)*100+'%');i.setAttribute('aria-valuetext',show(x))};paint(v);
+  i.oninput=()=>paint(+i.value);i.onchange=()=>f(+i.value);return el('label','slide',el('span','',el('b','',name),o),i);
+}
+/* Does it, and says so when it did not work. */
+const tell=async(...a)=>{try{return await call(...a)||{}}catch(e){console.warn(e);toast(e.status?T.fail:T.offline);return null}};
+/* A part of the settings loads by itself, so a slow answer does not hold up the rest. */
+function group(title,load){
+  const box=el('div','box',el('div','line',spin())),s=el('section','group',el('h3','',title),box);
+  s.run=async()=>{try{const k=await load(s.run);if(k)box.replaceChildren(...k);else s.remove()}catch(e){console.warn(e);if(e.status===503||e.status===404)s.remove();else box.replaceChildren(line(T.fail,'',s.run))}};
+  s.run();return s;
+}
+async function settings(){
+  const parts=[
+    group(T.sleep,sleepPart),group(T.alarms,alarmPart),group(T.sound,soundPart),group(T.speaker,speakerPart),
+    demo?null:group(T.screen,async()=>[line(T.ver,T.verSub,about)]),
+    demo?null:el('section','group',el('h3','','Reborn'),el('div','box',line(T.more,T.moreSub,()=>{
+      const f=el('iframe'),wait=spin(),w=el('div','frame',wait,f);f.title=T.more;f.onload=()=>wait.remove();f.src='/reborn';
+      layer(T.more,w,()=>{for(const x of parts)x?.run?.();quiet('/api/agent/version').then(v=>{if(v)me=v;look(true)})});
+    })))];
+  const others=peers.filter(r=>r.reachable!==false&&/^(http:|#)/.test(r.url));
+  const who=others.length?chips('',[['',me.friendlyName||T.here],...others.map(r=>[r.url,r.name])],v=>!v,v=>{if(demo&&v)toast(T.demo);else if(v)location.href=v.split('#')[0].replace(/\/$/,'')+'/#instellingen'}):null;
+  layer(T.settings,el('div','body',who,...parts));
+}
+async function sleepPart(run){
+  const z=await call('/api/box/sleep'),end=new Date(Date.now()+(z.remainingSec||0)*1e3);
+  const set=async n=>{await tell('/api/box/sleep','POST',{minutes:n,group:grouped()});run()};
+  return[el('div','line',el('span','grow',...words(z.active?T.sleepAt(hhmm(end.getHours(),end.getMinutes())):T.sleepNone))),
+    chips('',[15,30,60,90].map(n=>[n,T.min(n)]).concat(z.active?[[0,T.sleepOff]]:[]),v=>v&&v===z.minutes,v=>{z.minutes=v;set(v)})];
+}
+/* The list as the speaker has it now, changed and handed back: another phone's change is never lost. */
+async function putAlarms(change){
+  try{const d=await call('/api/alarms');change(d.alarms);
+    await call('/api/alarms','PUT',{zone:d.zone||Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Amsterdam',alarms:d.alarms,skipDates:d.skipDates||[],rev:d.rev});return true}
+  catch(e){console.warn(e);toast(e.status===400?T.noKey:e.status?T.fail:T.offline);return false}
+}
+const daysOf=a=>{const k=[...a.days].sort().join('');return k==='0123456'?T.every:k==='12345'?T.work:k==='06'?T.weekend:DAYS.filter(d=>a.days.includes(d[0])).map(d=>d[1]).join(', ')};
+async function alarmPart(run){
+  const d=await call('/api/alarms');
+  return[d.alarms.length&&d.status?.clockTrusted===false?el('div','line',el('span','grow',...words('',T.noClock))):null,
+    ...d.alarms.map(a=>{const t=hhmm(a.hour,a.minute),g=btn('grow'+(a.enabled?'':' dim'),()=>alarmSheet(a,run),el('b','time',t),el('small','',`${daysOf(a)}, ${key(a.slot)?.name||T.key(a.slot)}`));
+      return el('div','line',g,toggle(`${T.alarms} ${t}`,a.enabled,async on=>{const ok=await putAlarms(l=>{const x=l.find(x=>x.id===a.id);if(x)x.enabled=on});if(ok){a.enabled=on;g.classList.toggle('dim',!on)}return ok}))}),
+    btn('line',()=>alarmSheet(null,run),el('span','grow',el('b','',T.addAlarm)),ic('plus'))].filter(Boolean);
+}
+function alarmSheet(old,run){
+  const have=[...keys].filter(k=>k.name).sort((x,y)=>x.slot-y.slot);
+  if(!have.length&&!old){sheet(T.newAlarm,el('p','',T.noKeys));return}
+  const a=old?structuredClone(old):{id:'',enabled:true,hour:7,minute:0,days:[1,2,3,4,5],slot:+have[0].slot,volume:20,autoOff:60,snooze:9,fadeIn:true};
+  const time=el('input','field');time.type='time';time.value=hhmm(a.hour,a.minute);time.setAttribute('aria-label',T.alarms);
+  const store=pill(T.keep,async()=>{
+    if(!time.value){time.focus();return}if(!a.days.length){toast(T.pickDay);return}
+    [a.hour,a.minute]=time.value.split(':').map(Number);if(!old)a.enabled=true;
+    store.disabled=true;store.replaceChildren(spin(),T.saving);
+    if(await putAlarms(l=>{const i=l.findIndex(x=>x.id===a.id);if(old&&i>=0)l[i]=a;else l.push(a)})){shut();run()}
+    else{store.disabled=false;store.replaceChildren(T.keep)}
+  },'on');
+  sheet(old?T.changeAlarm:T.newAlarm,time,el('h3','',T.days),chips('days',DAYS,v=>a.days.includes(v),v=>{a.days=a.days.includes(v)?a.days.filter(x=>x!==v):[...a.days,v]}),
+    el('h3','',T.station),chips('',have.map(k=>[+k.slot,k.name]),v=>v===a.slot,v=>{a.slot=v}),
+    slide(T.volume,a.volume||0,0,100,1,v=>v||T.asIs,v=>{a.volume=v}),
+    a.offAt||a.autoOff?el('p','',a.offAt?T.offAt(a.offAt):T.autoOff(a.autoOff)):null,store,
+    old?pill(T.remove,async()=>{shut();await putAlarms(l=>{const i=l.findIndex(x=>x.id===a.id);if(i>=0)l.splice(i,1)});run()},'danger'):null);
+}
+async function soundPart(){
+  const[b,m]=await Promise.all([quiet('/api/box/settings'),call('/api/box/max-volume')]),x=b?.bass;
+  return[x?.available&&x.max>x.min?slide(T.bass,x.target,x.min,x.max,x.step||1,v=>v===(x.default||0)?T.normal:v>0?'+'+v:String(v),v=>tell('/api/box/bass','PUT',{value:v})):null,
+    slide(T.limit,m.volume||100,10,100,5,v=>v>=100?T.noLimit:String(v),v=>tell('/api/box/max-volume','POST',{volume:v>=100?0:v}).then(()=>look()))].filter(Boolean);
+}
+async function speakerPart(run){
+  const clock=el('div','line');clock.hidden=true;
+  quiet('/api/box/standby-clock').then(c=>{if(!c?.supported||c.hasClock===false)return;
+    clock.append(el('span','grow',el('b','',T.nightClock)),toggle(T.nightClock,(c.stored||c.firmware)?.enabled,on=>tell('/api/box/standby-clock','POST',{enabled:on,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'',offsetMinutes:-new Date().getTimezoneOffset(),format24:true})));clock.hidden=false});
+  return[line(T.name,me.friendlyName,()=>{
+      const i=el('input','field');i.value=me.friendlyName||'';i.maxLength=30;i.setAttribute('aria-label',T.name);
+      const ok=pill(T.keep,async()=>{const n=i.value.trim();if(!n)return;ok.disabled=true;const r=await tell('/api/box/name','PUT',{name:n});ok.disabled=false;if(r){me.friendlyName=r.name||n;shut();draw();run()}},'on');
+      i.onkeydown=e=>{if(e.key==='Enter')ok.click()};sheet(T.name,i,ok);i.focus()}),
+    clock,
+    line(T.restart,'',()=>sheet(T.restart,el('p','',T.restartSure),pill(T.restart,async()=>{shut();if(await tell('/api/box/restart','POST')){leave();met=false;draw();toast(T.restarting)}},'on')))];
+}
+$('gear').onclick=settings;
 
 /* ---- a new screen: the phone fetches it from GitHub and hands it to every speaker ---- */
 const SOURCE='/*SOURCE*/',PAGE='/api/music/page';
@@ -353,7 +635,6 @@ async function fresh(){
   if(demo)return;
   try{mine=await(await ask(PAGE)).json()}catch{return}
   if(mine.proven===false)ask(`${PAGE}?do=proven&version=${mine.version}`,{method:'POST'}).catch(()=>{});
-  $('ver').hidden=false;
   try{latest=await(await ask(SOURCE+'version.json?'+Date.now())).json()}catch{latest=null;return}
   behind=[];
   if(!/^[\d-]{15}$/.test(latest.version)||latest.needs>mine.level)return;
@@ -373,8 +654,8 @@ async function renew(){
   $('fresh').disabled=false;fresh();
 }
 $('fresh').onclick=renew;
-$('ver').onclick=async()=>{
-  $('ver').disabled=true;await fresh();$('ver').disabled=false;
+async function about(){
+  await fresh();if(!mine){toast(T.offline);return}
   const[y,m,d,t]=mine.version.split('-'),day=new Date(Date.UTC(y,m-1,d,+t.slice(0,2),+t.slice(2))).toLocaleString('nl-NL',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
   const news=!latest?T.noNet:latest.needs>mine.level?T.program:mine.version<latest.version||behind.length?'':T.newest;
   if(!news&&!behind.length)behind=[{name:me.friendlyName||T.here,url:'',self:true}]; /* skipped before, now asked for */
@@ -382,10 +663,10 @@ $('ver').onclick=async()=>{
   if(!news)k.push(pill(T.fresh,()=>{shut();$('fresh').hidden=false;renew()},'on'));
   if(mine.canGoBack)k.push(pill(T.prev,async()=>{shut();try{await ask(PAGE+'?do=back',{method:'POST'});location.reload()}catch{toast(T.fail)}}));
   sheet(T.ver,...k);
-};
+}
 
-for(const[i,t]of Object.entries({hStations:T.stations,hRooms:T.rooms,hFind:T.find,go:T.search,demo:T.demo,more:T.more,ver:T.ver}))$(i).textContent=t;
-$('q').placeholder=T.ph;$('q').setAttribute('aria-label',T.find);$('mag').append(ic('search'));
+for(const[i,t]of Object.entries({hStations:T.stations,hRooms:T.rooms,demo:T.demo}))$(i).textContent=t;
+GO.textContent=T.search;$('hint').textContent=T.hint;Q.placeholder=T.ph;Q.setAttribute('aria-label',T.find);$('mag').append(ic('search'));label($('seek'),'search',T.find);label($('gear'),'settings',T.settings);
 label($('down'),'minus',T.quieter);label($('up'),'plus',T.louder);
 tick();setInterval(tick,5000);draw();
 (async()=>{
@@ -394,8 +675,8 @@ tick();setInterval(tick,5000);draw();
     /* On a home address the speaker is only away for a moment; anywhere else this is the example. */
     if(!/^(\d+\.){3}\d+$|\.local$/.test(location.hostname)||location.hash==='#demo'){demo=pretend();me=await call('/api/agent/version');$('demo').hidden=false}
   }
-  $('more').hidden=!!demo;
   await look(true);let n=0;
+  if(location.hash==='#instellingen'){history.replaceState(null,'',location.pathname);settings()}
   fresh();setInterval(()=>document.hidden||fresh(),36e5);
   setInterval(async()=>{if(document.hidden)return;if(!me.version)me=await quiet('/api/agent/version')||me;look(++n%5===0)},3000);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)return;look(true);if(!$('fresh').disabled)fresh()});
