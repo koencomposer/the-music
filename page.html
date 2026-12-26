@@ -47,7 +47,7 @@ h2{font-size:1.294rem;font-weight:600;letter-spacing:-.3px}.head h2{flex:1;min-w
 .now-top{display:flex;gap:14px;align-items:center}
 .now h1{flex:1;min-width:0;font-size:1.471rem;font-weight:700;line-height:1.2;letter-spacing:-.4px}
 .art{width:68px;height:68px;flex:none;border-radius:18px;background:#ffffff1a;color:var(--soft);display:grid;place-items:center;overflow:hidden}.art svg{width:30px;height:30px}.art .spin{width:32px;height:32px}
-.art .logo{width:100%;height:100%;border-radius:0;padding:5px}
+.art .logo{width:100%;height:100%;border-radius:0;padding:5px}.art .cover{padding:0;object-fit:cover}
 .song{margin-top:16px;min-height:3.25rem}#track{font-size:1.235rem;font-weight:700;line-height:1.35;letter-spacing:-.2px}#line{color:#dfe3ea;line-height:1.5}
 /* one line; what does not fit glides by, round and round */
 .glide{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.glide.wrap{white-space:normal;overflow-wrap:anywhere}
@@ -199,6 +199,7 @@ window.visualViewport?.addEventListener('resize',()=>{const v=visualViewport,k=i
   <div class="head"><h2 id="hStations"></h2><button class="round" id="seek"></button><button class="round" id="edit"></button></div>
   <div class="tiles" id="stations"></div>
   <p class="hint" id="hint" hidden></p>
+  <button class="pill" id="keep" hidden></button><button class="pill" id="spotify" hidden></button>
   <section id="rooms"><div class="head"><h2 id="hRooms"></h2></div><div class="tiles" id="speakers"></div><button class="pill" id="together"></button></section>
   <p class="demo" id="demo" hidden></p>
   <p class="demo">Gebaseerd op STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). <a href="https://github.com/JRpersonal/streborn" target="_blank" rel="noopener">github.com/JRpersonal/streborn</a>. Aangepast. Niet gemaakt door of samen met Bose. Het SoundTouch-icoon is van Bose.</p>
@@ -246,7 +247,7 @@ const Six={
 if(self!==top&&HOME.test(location.hostname)){if(location.hash==='#samen')Six.help();else location.replace('/reborn'+location.hash)}
 else{
 const ICON=/*ICONS*/{};
-const T={off:'Uit',ready:'Kies een zender',tapOn:'Tik op een zender om te beginnen',play:'Afspelen',pause:'Pauze',on:'Zet aan',turnOff:'Zet uit',quieter:'Zachter',louder:'Harder',volume:'Volume',stations:'Zenders',edit:'Zenders wijzigen',done:'Klaar met wijzigen',empty:'Zender kiezen',rooms:'Speakers',here:'Deze speaker',open:'Tik om te bedienen',gone:'Niet bereikbaar',joined:'Speelt mee',together:'Overal afspelen',apart:'Weer apart afspelen',starting:'Laden...',noStart:n=>`${n} start niet. Probeer het nog eens of kies een andere zender.`,popular:'Populair in Nederland',same:'Overal dezelfde zenders',sameWhich:'Kies welke zenders op alle speakers komen. De andere worden vervangen.',like:n=>`Zoals op ${n}`,notYet:n=>`${n} heeft de nieuwe zenders nog niet. Dat volgt vanzelf.`,find:'Zender zoeken',findFor:n=>`Zender voor knop ${n}`,move:'Verplaatsen',moveTo:'Naar welke knop?',hint:'Tik op een zender om hem te wijzigen. Houd hem vast en sleep hem om te ruilen.',search:'Zoek',ph:'Zoek een zender',none:'Niets gevonden. Probeer een andere naam.',busy:'Zoeken...',offline:'Geen verbinding met de speaker.',wait:'Verbinden...',moment:'Even geduld',hello:'De speaker zoeken',live:'Live radio',fail:'Dat lukte niet. Probeer het nog eens.',keep:'Bewaren',where:'Op welke knop?',close:'Sluiten',saved:n=>`Bewaard op knop ${n}`,notSaved:n=>`Bewaren op knop ${n} lukte niet. Probeer het nog eens.`,saving:'Bewaren...',replace:'Andere zender kiezen',remove:'Weghalen',removed:n=>`Knop ${n} is leeg`,free:'Leeg',bt:'Bluetooth',aux:'Kabel (AUX)',more:'Meer instellingen',moreSub:'Spotify, wifi en al het andere. Gebruik daar niet de knop voor updates: die haalt dit scherm weg.',settings:'Instellingen',back:'Terug',
+const T={off:'Uit',ready:'Kies een zender',tapOn:'Tik op een zender om te beginnen',play:'Afspelen',pause:'Pauze',on:'Zet aan',turnOff:'Zet uit',quieter:'Zachter',louder:'Harder',volume:'Volume',stations:'Zenders',edit:'Zenders wijzigen',done:'Klaar met wijzigen',empty:'Zender kiezen',rooms:'Speakers',here:'Deze speaker',open:'Tik om te bedienen',gone:'Niet bereikbaar',joined:'Speelt mee',together:'Overal afspelen',apart:'Weer apart afspelen',starting:'Laden...',before:'Vorige nummer',next:'Volgende nummer',spotify:'Muziek kiezen in Spotify',openSpotify:'Spotify openen',spotifyHow:n=>`Kies je muziek in de Spotify-app. Tik daar op het speaker-icoontje en kies ${n}. Je ziet het nummer dan hier.`,keepList:'Afspeellijst op een knop bewaren',premium:'Hiervoor is Spotify Premium nodig.',noLogin:'Speel eerst iets vanuit de Spotify-app op deze speaker en bewaar het dan.',noStart:n=>`${n} start niet. Probeer het nog eens of kies een andere zender.`,popular:'Populair in Nederland',same:'Overal dezelfde zenders',sameWhich:'Kies welke zenders op alle speakers komen. De andere worden vervangen.',like:n=>`Zoals op ${n}`,notYet:n=>`${n} heeft de nieuwe zenders nog niet. Dat volgt vanzelf.`,find:'Zender zoeken',findFor:n=>`Zender voor knop ${n}`,move:'Verplaatsen',moveTo:'Naar welke knop?',hint:'Tik op een zender om hem te wijzigen. Houd hem vast en sleep hem om te ruilen.',search:'Zoek',ph:'Zoek een zender',none:'Niets gevonden. Probeer een andere naam.',busy:'Zoeken...',offline:'Geen verbinding met de speaker.',wait:'Verbinden...',moment:'Even geduld',hello:'De speaker zoeken',live:'Live radio',fail:'Dat lukte niet. Probeer het nog eens.',keep:'Bewaren',where:'Op welke knop?',close:'Sluiten',saved:n=>`Bewaard op knop ${n}`,notSaved:n=>`Bewaren op knop ${n} lukte niet. Probeer het nog eens.`,saving:'Bewaren...',replace:'Andere zender kiezen',remove:'Weghalen',removed:n=>`Knop ${n} is leeg`,free:'Leeg',bt:'Bluetooth',aux:'Kabel (AUX)',more:'Meer instellingen',moreSub:'Spotify, wifi en al het andere. Gebruik daar niet de knop voor updates: die haalt dit scherm weg.',settings:'Instellingen',back:'Terug',
  sleep:'Slaaptimer',sleepOff:'Uit',sleepAt:t=>`Gaat uit om ${t}`,sleepNone:'De muziek stopt vanzelf na',min:n=>`${n} min`,alarms:'Wekker',addAlarm:'Wekker toevoegen',newAlarm:'Nieuwe wekker',changeAlarm:'Wekker wijzigen',days:'Dagen',station:'Zender',every:'Elke dag',work:'Werkdagen',weekend:'Weekend',asIs:'Zoals het staat',autoOff:n=>`Gaat na ${n} minuten vanzelf weer uit.`,offAt:t=>`Gaat om ${t} vanzelf weer uit.`,noKeys:'Bewaar eerst een zender op een knop. Daarna kun je hem als wekker kiezen.',noKey:'Op die knop staat geen zender meer. Kies een andere zender.',noClock:'De speaker weet nog niet hoe laat het is. De wekker gaat pas af als dat goed staat.',pickDay:'Kies minstens een dag.',
  sound:'Geluid',bass:'Lage tonen',normal:'Normaal',limit:'Hoogste volume',noLimit:'Geen grens',speaker:'Speaker',name:'Naam',nightClock:'Klok tonen als hij uit staat',restart:'Opnieuw opstarten',restartSure:'De muziek stopt. Na een paar minuten doet de speaker het weer. Laat de stekker erin zitten.',restarting:'De speaker start opnieuw op.',screen:'Scherm',verSub:'Versie en bijwerken',key:n=>`Knop ${n}`,fresh:'Nieuw scherm klaar. Bijwerken',freshing:'Bijwerken...',ver:'Over dit scherm',made:d=>`Dit scherm is van ${d}.`,newest:'Je hebt het nieuwste scherm.',noNet:'Kon niet kijken of er iets nieuws is.',program:'Er is een nieuw scherm, maar daarvoor is eerst een nieuw installatieprogramma nodig.',partly:n=>`Niet gelukt op ${n}. Probeer het zo nog eens.`,demo:'Voorbeeld met verzonnen speakers en een korte zenderlijst. Er klinkt geen geluid.'};
 /* The tile colours; yellow carries black text. */
@@ -305,7 +306,7 @@ function pretend(){
 }
 
 /* ---- state ---- */
-let me={},np={},song='',vols={},keys=[],peers=[],zone=null,edit=false,busy=0,hold={},wanted=0,misses=0,lost=false,met=false,zhold=0,settle=0,acts=0,tuned=null,starting=null;
+let me={},np={},song='',vols={},keys=[],peers=[],zone=null,edit=false,busy=0,hold={},wanted=0,misses=0,lost=false,met=false,zhold=0,settle=0,acts=0,tuned=null,starting=null,sp=null;
 const isOn=()=>!!np.source&&np.source!=='STANDBY';
 const playing=()=>isOn()&&!['PAUSE_STATE','STOP_STATE'].includes(np.playStatus);
 const inGroup=p=>!!zone&&zone.some(m=>!m.isSelf&&((p.deviceID&&m.deviceID===p.deviceID)||(p.ip&&m.ip===p.ip)));
@@ -321,7 +322,7 @@ async function look(all){
     const seen=await call('/api/nowplaying')||{};
     if(busy)return;
     if(!starting&&Date.now()>settle){np=seen;if(np.source==='UPNP'&&!+np.presetSlot&&!np.station&&!np.itemName&&!np.title)np.station=((await quiet('/api/recent'))||[]).slice(-1)[0]?.cardName}
-    const[v,o,t,...more]=await Promise.all([quiet('/api/box/volume'),peers.length||all?quiet('/api/music/volumes'):null,playing()&&!['BLUETOOTH','AUX'].includes(np.source)&&relayed(np.location)?quiet('/api/stream/title'):null,...(all?[quiet('/api/presets'),quiet('/api/peers'),quiet('/api/box/zone/volume')]:[])]);
+    const[v,o,t,...more]=await Promise.all([quiet('/api/box/volume'),peers.length||all?quiet('/api/music/volumes'):null,onSpotify()?quiet('/spotify/info').then(i=>{if(i?.name)sp=i}):playing()&&!['BLUETOOTH','AUX'].includes(np.source)&&relayed(np.location)?quiet('/api/stream/title'):null,...(all?[quiet('/api/presets'),quiet('/api/peers'),quiet('/api/box/zone/volume')]:[])]);
     if(busy)return;
     for(const x of[v&&{ip:'me',volume:v.value},...(Array.isArray(o)?o:[])])if(x&&!(hold[x.ip]>Date.now()))vols[x.ip]=x.volume;
     song=t?.title||'';
@@ -344,8 +345,16 @@ function relayed(loc){
   const d=/[?&]data=([\w\-+/=]+)/.exec(loc);
   try{return!!d&&/\/stream\/(\d+|raw)([/?#]|$)/.test(JSON.parse(atob(d[1].replace(/-/g,'+').replace(/_/g,'/'))).streamUrl)}catch{return false}
 }
+/* Spotify: through Reborn's own player, which knows the song, or through the speaker's own one, which names it itself. */
+const engine=()=>/\/spotify\/stream/.test(np.location||''),onSpotify=()=>isOn()&&(engine()||np.source==='SPOTIFY'||/\/playback\/container\//.test(np.location||''));
+function playlist(){
+  if(!onSpotify())return'';let u=engine()?sp?.context:'';
+  if(!engine())try{u=atob(/\/playback\/container\/([^?#]+)/.exec(np.location)[1].replace(/-/g,'+').replace(/_/g,'/'))}catch{}
+  return/^spotify:./.test(u||'')?u:'';
+}
 /* [title, artist]; radio sends "artist - title" in one line. */
 function songOf(name){
+  if(engine())return[sp?.track||'',sp?.artist||''];
   const same=(a,b)=>!!a&&!!b&&a.trim().toLowerCase()===b.trim().toLowerCase(),line=song.trim();
   if(line&&!same(line,name)){const i=line.indexOf(' - ');return i>0&&line.slice(i+3).trim()?[line.slice(i+3).trim(),line.slice(0,i).trim()]:[line,'']}
   const title=[name,np.station,np.itemName].some(x=>same(np.title,x))?'':np.title||'';
@@ -373,28 +382,30 @@ const plays=(s,go)=>s?.playStatus==='PLAY_STATE'&&(go.n?+s.presetSlot===go.n:[s.
 async function start(go,path,body){
   const gone=()=>starting!==go;go.was=np.location;
   if(!await act(()=>{starting=go;np={source:'UPNP',playStatus:'BUFFERING_STATE',presetSlot:go.n||0,station:go.name};song=''},path,'POST',body)){if(!gone()){starting=null;look()}return false}
-  for(const end=Date.now()+25000;!gone();){
+  for(const end=Date.now()+(go.slow?45000:25000);!gone();){
     const s=await quiet('/api/nowplaying');if(gone())break;
     if(plays(s,go)){np=s;if(!go.n&&!np.station)np.station=go.name;starting=null;settle=0;draw();look();return true}
-    if(Date.now()>end){starting=null;settle=0;if(s?.playStatus!=='PLAY_STATE')toast(T.noStart(go.name));look();break}
+    if(Date.now()>end){starting=null;settle=0;draw();if(s?.playStatus!=='PLAY_STATE')toast(T.noStart(go.name));look();break}
     await new Promise(r=>setTimeout(r,600));
   }
   return false;
 }
-const playKey=(n,name)=>start({n,name},'/api/play/'+n);
+const playKey=(n,name)=>start({n,name,slow:key(n)?.type==='spotify'},'/api/play/'+n);
 
 /* ---- drawing ---- */
 function tick(){const d=new Date();$('clock').textContent=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});const s=d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'});$('day').textContent=s[0].toUpperCase()+s.slice(1)}
 const wave=()=>el('span','wave',el('i'),el('i'),el('i'));
 function draw(){
-  const on=isOn(),p=playing(),name=np.source==='BLUETOOTH'?T.bt:np.source==='AUX'?T.aux:key(+np.presetSlot)?.name||np.station||np.itemName||np.title||'';
+  const on=isOn(),p=playing(),name=np.source==='BLUETOOTH'?T.bt:np.source==='AUX'?T.aux:key(+np.presetSlot)?.name||(onSpotify()?'Spotify':'')||np.station||np.itemName||np.title||'';
   const wait=!met||lost; /* no contact yet, or lost it: it keeps trying by itself */
   const on1=on&&!wait,[top,sub]=on1&&!starting?songOf(name):['',''];
   glide($('title'),lost?T.offline:wait?T.moment:!on?T.off:name||T.ready,!on1);
-  glide($('track'),top);glide($('line'),lost?'':wait?T.hello:!on?T.tapOn:starting?T.starting:sub||(top||!name||np.source==='BLUETOOTH'||np.source==='AUX'?'':T.live),!on1);
-  const mineKey=on1&&key(+np.presetSlot),st=mineKey||(on1&&tuned?.name.trim()===name?tuned:null),g=st&&logo(st,!!mineKey,draw),face=starting?'load':g?g.src:np.source==='BLUETOOTH'?'bluetooth':'music';
-  if($('art').face!==face){$('art').face=face;$('art').replaceChildren(starting?spin():g?picture(g):ic(face))}
-  document.querySelector('.now').style.setProperty('--c1',mineKey&&g?.c?g.c[0]+'59':'#fff0');
+  glide($('track'),top);glide($('line'),lost?'':wait?T.hello:!on?T.tapOn:starting?T.starting:sub||(onSpotify()?!top&&(sp?.premiumRequired||sp?.accountRefused)?T.premium:'':top||!name||np.source==='BLUETOOTH'||np.source==='AUX'?'':T.live),!on1);
+  const mineKey=on1&&key(+np.presetSlot),st=mineKey||(on1&&tuned?.name.trim()===name?tuned:null),kg=mineKey&&logo(mineKey,true,draw),cover=on1&&!starting&&onSpotify()?(engine()?sp?.cover:np.art)||'':'',g=cover?logo({art:cover},false,draw)||kg:st&&logo(st,!!mineKey,draw),face=starting?'load':g?g.src:np.source==='BLUETOOTH'?'bluetooth':'music';
+  if($('art').face!==face){$('art').face=face;$('art').replaceChildren(starting?spin():g?picture(g):ic(face));if(cover&&g)$('art').firstChild.classList.add('cover')}
+  document.querySelector('.now').style.setProperty('--c1',kg?.c?kg.c[0]+'59':'#fff0');
+  const skips=on1&&onSpotify()&&!starting;if($('down').skips!==skips){$('down').skips=skips;label($('down'),skips?'skip-back':'minus',skips?T.before:T.quieter);label($('up'),skips?'skip-forward':'plus',skips?T.next:T.louder)}
+  const list=on1&&!starting?playlist():'';$('keep').hidden=!list||[1,2,3,4,5,6].some(n=>key(n)?.uri===list);$('spotify').hidden=!sp?.name;
   label($('power'),'power',on?T.turnOff:T.on);$('power').classList.toggle('on',on);
   $('pause').replaceChildren(...(wait?[spin(),T.wait]:[ic(p||starting?'pause':'play'),p||starting?T.pause:T.play]));
   $('pause').classList.toggle('wait',wait);$('pause').setAttribute('aria-busy',wait||!!starting);
@@ -461,7 +472,7 @@ function later(slots,job,good,bad,light){
   const mine=slots.map(n=>pending.get(n));draw();
   queue=queue.then(async()=>{
     try{await job();const now=await quiet('/api/presets');if(now)keys=listOf(now);if(good)toast(good);if(light)relight(light);changed()}
-    catch(e){console.warn(e);if(settle===Infinity)settle=0;toast(e.status?bad:T.offline)}
+    catch(e){console.warn(e);if(settle===Infinity)settle=0;toast(e.say||(e.status?bad:T.offline))}
     slots.forEach((n,i)=>{if(pending.get(n)===mine[i])pending.delete(n)});
     draw();
   });
@@ -498,6 +509,11 @@ function save(n,st){
       const was=+e.body.slot;if(was!==n){await call('/api/box/preset-move','POST',{from:was,to:n});await follow({[was]:n})}
     }
   },T.saved(n),T.notSaved(n),light);
+}
+/* A Spotify playlist or album; the speaker looks up its name and cover. */
+function keepList(n,uri,account){
+  const b={slot:n,type:'spotify',name:'Spotify',uri,account};pending.set(n,{...b,saving:true});edit=false;
+  later([n],async()=>{try{await call(`/api/presets/${n}?save=live`,'PUT',b)}catch(e){if(/^spotify-key/.test(e.body?.code))e.say=e.body.code==='spotify-key-no-login'?T.noLogin:T.premium;throw e}},T.saved(n),T.notSaved(n));
 }
 /* Two buttons change places; to an empty one the station just moves. */
 function swap(from,to){
@@ -730,7 +746,11 @@ function setVol(ip,v){
 }
 /* The big buttons: every speaker that plays along, each from its own level. */
 const step=d=>{for(const ip of['me',...peers.filter(inGroup).map(r=>r.ip)])if(vols[ip]>=0)setVol(ip,vols[ip]+d)};
-$('down').onclick=()=>step(-3);$('up').onclick=()=>step(3);
+/* With Spotify the two round buttons go to the previous and next song; the slider does the volume. */
+const skip=to=>act(null,to,'POST').then(()=>setTimeout(look,900));
+$('down').onclick=()=>$('down').skips?skip('/api/prev'):step(-3);$('up').onclick=()=>$('down').skips?skip('/api/next'):step(3);
+$('keep').onclick=()=>{const uri=playlist(),account=sp?.account||'';if(uri)choose(T.where,n=>keepList(n,uri,account))};
+$('spotify').onclick=()=>sheet('Spotify',el('p','',T.spotifyHow(sp.name)),pill(T.openSpotify,()=>{shut();if(matchMedia('(pointer:coarse)').matches)location.href='spotify:';else open('https://open.spotify.com/','_blank','noopener')},'on'));
 $('edit').onclick=()=>{edit=!edit;draw()};
 let typing;
 FOUND.addEventListener('touchmove',()=>document.activeElement===Q&&Q.blur(),{passive:true});
@@ -871,7 +891,7 @@ async function about(){
 
 for(const[i,t]of Object.entries({hStations:T.stations,hRooms:T.rooms,demo:T.demo}))$(i).textContent=t;
 GO.textContent=T.search;$('hint').textContent=T.hint;Q.placeholder=T.ph;Q.setAttribute('aria-label',T.find);$('mag').append(ic('search'));label($('seek'),'search',T.find);label($('gear'),'settings',T.settings);
-label($('down'),'minus',T.quieter);label($('up'),'plus',T.louder);
+$('keep').append(ic('plus'),T.keepList);$('spotify').append(ic('music'),T.spotify);
 tick();setInterval(tick,5000);draw();
 (async()=>{
   try{const v=await call('/api/agent/version');if(!v?.version)throw 0;me=v}
@@ -879,6 +899,7 @@ tick();setInterval(tick,5000);draw();
     /* On a home address the speaker is only away for a moment; anywhere else this is the example. */
     if(!HOME.test(location.hostname)||location.hash==='#demo'){demo=pretend();me=await call('/api/agent/version');$('demo').hidden=false}
   }
+  if(!demo)sp=await quiet('/spotify/info');
   await look(true);let n=0;
   if(location.hash==='#instellingen'){history.replaceState(null,'',location.pathname);settings()}
   fresh();setInterval(()=>document.hidden||fresh(),36e5);
