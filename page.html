@@ -455,7 +455,7 @@ function draw(){
 let drawn='';
 function paintStations(l){const now=l.map(t=>t.outerHTML).join('');if(now!==drawn||ST.childElementCount!==l.length){drawn=now;ST.replaceChildren(...l)}}
 function stationTile(n,k,live){
-  const g=k&&logo(k,true,draw),c=g?.c||TINT[n-1],i=k?.saving||(k&&starting?.n===n)?spin():!k?ic('plus'):edit?ic('pencil'):live?heard()?wave():loading()?spin():null:null;
+  const g=k&&logo(k,true,draw),c=(k&&brand(k))||g?.c||(k&&!g&&awaiting(k)?['#343943','#262a32']:TINT[n-1]),i=k?.saving||(k&&starting?.n===n)?spin():!k?ic('plus'):edit?ic('pencil'):live?heard()?wave():loading()?spin():null:null;
   const t=el('button','tile'+(!k?' add':live?' on':' tint'+(c[2]?' ink':'')),el('span','tile-top',String(n),el('span','right',i,g?picture(g):null)),el('b','',k?k.name:T.empty));
   t.style.cssText=`--c1:${c[0]};--c2:${c[1]}`;
   if(k?.saving||(k&&starting?.n===n)){t.setAttribute('aria-busy',true);t.setAttribute('aria-label',`${k.name}. ${k.saving?T.saving:T.starting}`)}
@@ -723,12 +723,16 @@ function addresses(st,own){
   return l;
 }
 const picture=g=>{const i=el('img','logo');i.alt='';i.decoding='sync';i.draggable=false;i.src=g.src;return i};
+/* Stations whose logo does not give their own colour. */
+const BRANDS=[[/^q-?music\b/i,[228,0,43]]],brand=st=>{const b=BRANDS.find(b=>b[0].test((st.name||'').trim()));return b&&shades(b[1])};
+/* Its logo is still on the way: grey until then, not first some other colour. */
+const awaiting=st=>{const g=logos.get(addresses(st,true).join(' '));return!!g&&!g.ready};
 /* The logo when it is known; else null, and `done` once it is. */
 function logo(st,own,done,wanted=()=>true){
   const list=demo?[]:addresses(st,own),id=list.join(' ');if(!list.length)return null;
   let g=logos.get(id);
   if(!g&&kept[id]?.until>Date.now())logos.set(id,g={...kept[id],ready:true});
-  if(g?.ready){if(own&&!kept[id])keep(id,g);return g.src?g:null}
+  if(g?.ready){if(own&&!kept[id])keep(id,g);const c=brand(st);return g.src?c?{...g,c}:g:null}
   if(g){if(!g.done.includes(done))g.done.push(done)}
   else{logos.set(id,g={done:[done]});jobs[own?'unshift':'push']({id,list,own,wanted});work()}
   return null;
