@@ -1,0 +1,812 @@
+diff --git a/internal/webui/crossorigin.go b/internal/webui/crossorigin.go
+index e134aba..cb5a861 100644
+--- a/internal/webui/crossorigin.go
++++ b/internal/webui/crossorigin.go
+@@ -57,6 +57,7 @@ func newCrossOriginGuard(logger *slog.Logger) *crossOriginGuard {
+ 		}
+ 	}
+ 	cop.AddInsecureBypassPattern(selfUpdateAPIPath)
++	cop.AddInsecureBypassPattern(musicPagePath) // The Music: checks the origin itself, the same way
+ 	return &crossOriginGuard{cop: cop, logger: logger, logged: map[string]time.Time{}}
+ }
+ 
+diff --git a/internal/webui/music_page.go b/internal/webui/music_page.go
+new file mode 100644
+index 0000000..4d49254
+--- /dev/null
++++ b/internal/webui/music_page.go
+@@ -0,0 +1,55 @@
++// Added by The Music, a modified build of STR (see NOTICE): the owner's own
++// phone page is served on "/", and STR's original remote moves to "/reborn".
++// Every other route is untouched.
++package webui
++
++import (
++	"bytes"
++	"compress/gzip"
++	_ "embed"
++	"io"
++	"net/http"
++	"strconv"
++	"strings"
++)
++
++//go:embed assets/music/index.html.gz
++var musicHTMLGz []byte
++
++// handleMusic serves the page on "/" alone. Any other unknown path keeps
++// STR's own answer, which its apps use to recognise what an agent can do.
++func (s *Server) handleMusic(w http.ResponseWriter, r *http.Request) {
++	if r.URL.Path != "/" {
++		s.handleIndex(w, r)
++		return
++	}
++	s.noteStrayBoxRequest(r)
++	s.notePhoneLanguage(r.Header.Get("Accept-Language"))
++	page := s.music.show(isMusicOpening(r)).gz
++	h := w.Header()
++	h.Set("Content-Type", "text/html; charset=utf-8")
++	h.Set("Cache-Control", "no-cache")
++	h.Set("Vary", "Accept-Encoding")
++	gz := acceptsGzip(r.Header.Get("Accept-Encoding"))
++	etag := indexETag(page)
++	if gz {
++		etag = strings.TrimSuffix(etag, `"`) + `-gz"`
++		h.Set("Content-Encoding", "gzip")
++	}
++	h.Set("ETag", etag)
++	if strings.Contains(r.Header.Get("If-None-Match"), etag) {
++		w.WriteHeader(http.StatusNotModified)
++		return
++	}
++	if gz {
++		h.Set("Content-Length", strconv.Itoa(len(page)))
++		_, _ = w.Write(page)
++		return
++	}
++	zr, err := gzip.NewReader(bytes.NewReader(page))
++	if err != nil {
++		http.Error(w, "page unavailable", http.StatusInternalServerError)
++		return
++	}
++	_, _ = io.Copy(w, zr)
++}
+diff --git a/internal/webui/music_page_test.go b/internal/webui/music_page_test.go
+new file mode 100644
+index 0000000..34715ce
+--- /dev/null
++++ b/internal/webui/music_page_test.go
+@@ -0,0 +1,195 @@
++package webui
++
++import (
++	"bytes"
++	"compress/gzip"
++	"context"
++	"encoding/xml"
++	"fmt"
++	"io"
++	"log/slog"
++	"net"
++	"net/http"
++	"net/http/httptest"
++	"os"
++	"regexp"
++	"strings"
++	"sync"
++	"testing"
++	"time"
++
++	"github.com/JRpersonal/streborn/internal/presets"
++	"github.com/JRpersonal/streborn/internal/recent"
++	"github.com/JRpersonal/streborn/internal/streamproxy"
++	"github.com/JRpersonal/streborn/internal/zones"
++)
++
++// The page answers on "/" alone, plain and compressed; STR's remote is on /reborn
++// and still answers every unknown path.
++func TestMusicPage(t *testing.T) {
++	s := New("", slog.New(slog.NewTextHandler(io.Discard, nil)))
++	get := func(h http.HandlerFunc, path, enc string) string {
++		w, r := httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, path, nil)
++		r.Header.Set("Accept-Encoding", enc)
++		h(w, r)
++		b := w.Body.Bytes()
++		if enc == "gzip" {
++			zr, err := gzip.NewReader(bytes.NewReader(b))
++			if err != nil {
++				t.Fatal(err)
++			}
++			b, _ = io.ReadAll(zr)
++		}
++		return string(b)
++	}
++	for _, enc := range []string{"", "gzip"} {
++		if !strings.Contains(get(s.handleMusic, "/", enc), "<title>The Music</title>") {
++			t.Errorf("no page on / (%q)", enc)
++		}
++	}
++	if !strings.Contains(get(s.handleMusic, "/api/unknown", ""), "<title>ST Reborn</title>") {
++		t.Error("an unknown path no longer gets STR's page")
++	}
++}
++
++type musicBox struct {
++	mu                    sync.Mutex
++	id, source, play, uri string
++	zone                  string
++	peer                  *musicBox
++	vol                   int
++}
++
++func startMusicBox(t *testing.T, id, name, model, ip string) *musicBox {
++	f := &musicBox{id: id, source: "STANDBY", vol: 20, zone: "<zone/>"}
++	say := func(w http.ResponseWriter, s string) {
++		w.Header().Set("Content-Type", "text/xml")
++		io.WriteString(w, `<?xml version="1.0"?>`+s)
++	}
++	api := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++		b, _ := io.ReadAll(r.Body)
++		f.mu.Lock()
++		defer f.mu.Unlock()
++		q := string(b)
++		switch p := r.URL.Path; {
++		case p == "/info":
++			say(w, fmt.Sprintf(`<info deviceID="%s"><name>%s</name><type>%s</type><networkInfo type="SCM"><ipAddress>%s</ipAddress></networkInfo></info>`, id, name, model, ip))
++		case p == "/now_playing" || p == "/nowPlaying":
++			say(w, fmt.Sprintf(`<nowPlaying deviceID="%s" source="%s"><ContentItem source="%s" location="%s"/><playStatus>%s</playStatus></nowPlaying>`, id, f.source, f.source, f.uri, f.play))
++		case p == "/volume" && r.Method == "GET":
++			say(w, fmt.Sprintf(`<volume deviceID="%s"><targetvolume>%d</targetvolume><actualvolume>%d</actualvolume><muteenabled>false</muteenabled></volume>`, id, f.vol, f.vol))
++		case p == "/volume":
++			fmt.Sscanf(regexp.MustCompile(`>(\d+)<`).FindString(q), ">%d<", &f.vol)
++			say(w, `<status>/volume</status>`)
++		case p == "/standby":
++			f.source, f.play = "STANDBY", ""
++			say(w, `<status>/standby</status>`)
++		case p == "/key":
++			if strings.Contains(q, "POWER") && strings.Contains(q, "release") {
++				if f.source == "STANDBY" {
++					f.source, f.play = "UPNP", "STOP_STATE"
++				} else {
++					f.source, f.play = "STANDBY", ""
++				}
++			}
++			say(w, `<status>/key</status>`)
++		case p == "/getZone":
++			say(w, f.zone)
++		case p == "/setZone":
++			f.zone = q
++			f.peer.mu.Lock()
++			f.peer.zone, f.peer.source, f.peer.play, f.peer.uri = q, f.source, f.play, f.uri
++			f.peer.mu.Unlock()
++			say(w, `<status>/setZone</status>`)
++		case p == "/removeZoneSlave":
++			f.zone = "<zone/>"
++			f.peer.mu.Lock()
++			f.peer.zone, f.peer.source, f.peer.play = "<zone/>", "STANDBY", ""
++			f.peer.mu.Unlock()
++			say(w, `<status>/removeZoneSlave</status>`)
++		default:
++			t.Log("box asked:", r.Method, p)
++			http.NotFound(w, r)
++		}
++	})
++	upnp := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++		var e struct {
++			URI string `xml:"Body>SetAVTransportURI>CurrentURI"`
++		}
++		xml.NewDecoder(r.Body).Decode(&e)
++		f.mu.Lock()
++		defer f.mu.Unlock()
++		out := ""
++		switch a := r.Header.Get("SOAPAction"); {
++		case strings.Contains(a, "#SetAVTransportURI"):
++			f.uri = e.URI
++		case strings.Contains(a, "#Play"):
++			f.source, f.play = "UPNP", "PLAY_STATE"
++		case strings.Contains(a, "#Pause"):
++			f.play = "PAUSE_STATE"
++		case strings.Contains(a, "#Stop"):
++			f.play = "STOP_STATE"
++		case strings.Contains(a, "#GetTransportInfo"):
++			st := map[string]string{"PLAY_STATE": "PLAYING", "PAUSE_STATE": "PAUSED_PLAYBACK"}[f.play]
++			if st == "" {
++				st = "STOPPED"
++			}
++			out = `<u:GetTransportInfoResponse xmlns:u="urn:schemas-upnp-org:service:AVTransport:1"><CurrentTransportState>` + st + `</CurrentTransportState></u:GetTransportInfoResponse>`
++		}
++		say(w, `<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body>`+out+`</s:Body></s:Envelope>`)
++	})
++	for port, h := range map[int]http.Handler{8090: api, 8091: upnp} {
++		ln, err := net.Listen("tcp", fmt.Sprintf("%s:%d", ip, port))
++		if err != nil {
++			t.Skip(err)
++		}
++		srv := &http.Server{Handler: h}
++		go srv.Serve(ln)
++		t.Cleanup(func() { srv.Close() })
++	}
++	return f
++}
++
++// TestMusicLive serves the real agent API over two simulated speakers for a
++// browser to drive: (ip addr add 10.77.0.2/24 dev lo; ip addr add 10.77.0.3/24 dev lo)
++// MUSIC_LIVE=60s go test -run TestMusicLive ./internal/webui
++func TestMusicLive(t *testing.T) {
++	d, err := time.ParseDuration(os.Getenv("MUSIC_LIVE"))
++	if err != nil {
++		t.Skip("set MUSIC_LIVE to run")
++	}
++	a := startMusicBox(t, "AAAAAAAAAAAA", "Woonkamer", "SoundTouch 30", "10.77.0.2")
++	b := startMusicBox(t, "BBBBBBBBBBBB", "Keuken", "SoundTouch 10", "10.77.0.3")
++	a.peer, b.peer = b, &musicBox{}
++	dir := t.TempDir()
++	store, err := presets.Load(dir + "/presets.json")
++	if err != nil {
++		t.Fatal(err)
++	}
++	zs, err := zones.Load(dir + "/zones.json")
++	if err != nil {
++		t.Fatal(err)
++	}
++	rec := recent.New()
++	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
++	s := New("10.77.0.2:8888", log, WithPresets(store), WithZones(zs), WithRecent(rec), WithBoxHost("10.77.0.2"), WithLastPlayPath(dir+"/last.json"),
++		WithStreamProxy(streamproxy.New(store, log)),
++		WithPeers(func(context.Context) []PeerLink {
++			return []PeerLink{{Name: "Keuken", URL: "http://10.77.0.3:8888/", DeviceID: "BBBBBBBBBBBB", IP: "10.77.0.3", Reachable: true}}
++		}))
++	ctx, cancel := context.WithTimeout(context.Background(), d)
++	defer cancel()
++	go http.ListenAndServe("10.77.0.2:8899", http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
++		a.mu.Lock()
++		b.mu.Lock()
++		defer a.mu.Unlock()
++		defer b.mu.Unlock()
++		fmt.Fprintf(w, "A %s %s %d %s zone=%s\nB vol=%d zone=%s\n", a.source, a.play, a.vol, a.uri, a.zone, b.vol, b.zone)
++	}))
++	s.music.dir = dir + "/musicA"
++	two := New("10.77.0.3:8888", log, WithBoxHost("10.77.0.3"), WithLastPlayPath(dir+"/last3.json"))
++	two.music.dir = dir + "/musicB"
++	go two.Run(ctx)
++	s.SetBoxNameFn(func() (string, string) { return "Woonkamer", "SoundTouch 30" })
++	s.Run(ctx)
++}
+diff --git a/internal/webui/music_update.go b/internal/webui/music_update.go
+new file mode 100644
+index 0000000..7d02745
+--- /dev/null
++++ b/internal/webui/music_update.go
+@@ -0,0 +1,276 @@
++// Added by The Music, a modified build of STR (see NOTICE): a new start page
++// without a new program. The phone fetches it and hands it to every speaker;
++// the speaker checks it, keeps the one before, and returns to that by itself
++// when the new page never reports that it started.
++package webui
++
++import (
++	"bytes"
++	"compress/gzip"
++	"errors"
++	"io"
++	"net/http"
++	"os"
++	"path/filepath"
++	"regexp"
++	"strings"
++	"sync"
++
++	"github.com/JRpersonal/streborn/internal/atomicfile"
++)
++
++const (
++	musicPagePath = "/api/music/page"
++	// musicLevel goes up when a page may use something new of this program. A
++	// page that needs a higher level says so before it is sent here.
++	musicLevel = 1
++	// musicTries is how often an unproven page may be opened before the
++	// speaker takes it for broken.
++	musicTries = 4
++)
++
++var (
++	musicVersionRE = regexp.MustCompile(`<meta name="music-version" content="(\d{4}-\d{2}-\d{2}-\d{4})">`)
++	errMusicPage   = errors.New("not a page of The Music")
++	errMusicOld    = errors.New("not newer than the page this speaker has")
++)
++
++type musicPage struct {
++	gz      []byte
++	version string // sorts by time
++}
++
++// musicPages is which page this speaker shows. The zero value shows the built-in one.
++type musicPages struct {
++	mu       sync.Mutex
++	dir      string
++	loaded   bool
++	cur      musicPage
++	unproven bool
++	opened   int
++}
++
++// parseMusicPage accepts a complete, compressed page and nothing else.
++func parseMusicPage(gz []byte) (musicPage, error) {
++	const most = 4 << 20
++	zr, err := gzip.NewReader(bytes.NewReader(gz))
++	if err != nil {
++		return musicPage{}, errMusicPage
++	}
++	b, err := io.ReadAll(io.LimitReader(zr, most+1))
++	if err != nil || len(b) > most {
++		return musicPage{}, errMusicPage
++	}
++	v := musicVersionRE.FindSubmatch(b[:min(len(b), 8192)])
++	if v == nil || !bytes.Contains(b, []byte("<title>The Music</title>")) || !bytes.HasSuffix(bytes.TrimSpace(b), []byte("</html>")) {
++		return musicPage{}, errMusicPage
++	}
++	return musicPage{gz, string(v[1])}, nil
++}
++
++var musicBuiltIn = sync.OnceValue(func() musicPage {
++	p, err := parseMusicPage(musicHTMLGz)
++	if err != nil {
++		p = musicPage{gz: musicHTMLGz}
++	}
++	return p
++})
++
++func (m *musicPages) path(name string) string { return filepath.Join(m.dir, name) }
++
++// read returns a stored page that is newer than the built-in one: a program
++// update brings a page of its own, which an older stored one must not hide.
++func (m *musicPages) read(name string) (musicPage, bool) {
++	if m.dir == "" {
++		return musicPage{}, false
++	}
++	b, err := os.ReadFile(m.path(name))
++	if err != nil {
++		return musicPage{}, false
++	}
++	p, err := parseMusicPage(b)
++	return p, err == nil && p.version > musicBuiltIn().version
++}
++
++func (m *musicPages) load() {
++	if m.loaded {
++		return
++	}
++	m.loaded, m.cur = true, musicBuiltIn()
++	if p, ok := m.read("page.gz"); ok {
++		m.cur = p
++		_, err := os.Stat(m.path("unproven"))
++		m.unproven = err == nil
++	}
++}
++
++// show returns the page for "/". opening is a person's browser, which counts.
++func (m *musicPages) show(opening bool) musicPage {
++	m.mu.Lock()
++	defer m.mu.Unlock()
++	m.load()
++	if opening && m.unproven {
++		if m.opened++; m.opened > musicTries {
++			_ = m.backLocked()
++		}
++	}
++	return m.cur
++}
++
++func (m *musicPages) install(gz []byte) (string, error) {
++	p, err := parseMusicPage(gz)
++	if err != nil {
++		return "", err
++	}
++	m.mu.Lock()
++	defer m.mu.Unlock()
++	m.load()
++	if p.version <= m.cur.version {
++		return "", errMusicOld
++	}
++	if m.dir == "" {
++		return "", errors.New("no place to keep a page")
++	}
++	if err := os.MkdirAll(m.dir, 0o755); err != nil {
++		return "", err
++	}
++	if m.cur.version != musicBuiltIn().version {
++		err = atomicfile.WriteFile(m.path("previous.gz"), m.cur.gz, 0o644)
++	} else {
++		_ = os.Remove(m.path("previous.gz"))
++	}
++	if err == nil {
++		err = atomicfile.WriteFile(m.path("unproven"), []byte(p.version), 0o644)
++	}
++	if err == nil {
++		err = atomicfile.WriteFile(m.path("page.gz"), p.gz, 0o644)
++	}
++	if err != nil {
++		return "", err
++	}
++	_ = os.Remove(m.path("skipped"))
++	m.cur, m.unproven, m.opened = p, true, 0
++	return p.version, nil
++}
++
++// proven keeps the page: it started and reached this speaker.
++func (m *musicPages) proven(version string) {
++	m.mu.Lock()
++	defer m.mu.Unlock()
++	if m.load(); m.unproven && m.cur.version == version {
++		m.unproven = false
++		_ = os.Remove(m.path("unproven"))
++	}
++}
++
++func (m *musicPages) back() error {
++	m.mu.Lock()
++	defer m.mu.Unlock()
++	m.load()
++	return m.backLocked()
++}
++
++func (m *musicPages) backLocked() error {
++	if m.cur.version == musicBuiltIn().version {
++		return errors.New("there is no earlier page")
++	}
++	_ = atomicfile.WriteFile(m.path("skipped"), []byte(m.cur.version), 0o644)
++	if p, ok := m.read("previous.gz"); ok {
++		if err := atomicfile.WriteFile(m.path("page.gz"), p.gz, 0o644); err != nil {
++			return err
++		}
++		m.cur = p
++	} else {
++		if err := os.Remove(m.path("page.gz")); err != nil && !os.IsNotExist(err) {
++			return err
++		}
++		m.cur = musicBuiltIn()
++	}
++	_ = os.Remove(m.path("previous.gz"))
++	_ = os.Remove(m.path("unproven"))
++	m.unproven, m.opened = false, 0
++	return nil
++}
++
++func (m *musicPages) state() map[string]any {
++	m.mu.Lock()
++	defer m.mu.Unlock()
++	m.load()
++	skipped := ""
++	if m.dir != "" {
++		b, _ := os.ReadFile(m.path("skipped"))
++		skipped = string(b)
++	}
++	return map[string]any{"level": musicLevel, "version": m.cur.version, "proven": !m.unproven,
++		"canGoBack": m.cur.version != musicBuiltIn().version, "skipped": skipped}
++}
++
++// handleMusicPage: GET says which page this speaker shows; POST with a page
++// installs it, POST ?do=proven&version=... keeps it, POST ?do=back returns to
++// the one before. Like the speaker's self-update it answers the pages of the
++// other speakers in the house, so one tap updates them all, and no other site.
++func (s *Server) handleMusicPage(w http.ResponseWriter, r *http.Request) {
++	if !requireMethod(w, r, http.MethodGet, http.MethodPost) {
++		return
++	}
++	if !isLocalRequest(r) || selfUpdateForeignOrigin(r) {
++		http.Error(w, "only from a page in this home network", http.StatusForbidden)
++		return
++	}
++	if r.Method == http.MethodPost {
++		switch q := r.URL.Query(); q.Get("do") {
++		case "proven":
++			s.music.proven(q.Get("version"))
++		case "back":
++			if err := s.music.back(); err != nil {
++				http.Error(w, err.Error(), http.StatusConflict)
++				return
++			}
++			s.logger.Info("music: went back to the page before")
++			if q.Get("go") == "home" { // the plain form on /back
++				http.Redirect(w, r, "/", http.StatusSeeOther)
++				return
++			}
++		case "":
++			body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20))
++			if err != nil {
++				http.Error(w, "the page did not arrive whole", http.StatusBadRequest)
++				return
++			}
++			v, err := s.music.install(body)
++			switch {
++			case errors.Is(err, errMusicPage):
++				http.Error(w, err.Error(), http.StatusBadRequest)
++				return
++			case errors.Is(err, errMusicOld):
++				http.Error(w, err.Error(), http.StatusConflict)
++				return
++			case err != nil:
++				s.logger.Warn("music: could not store the new page", "err", err)
++				http.Error(w, "could not store the page: "+err.Error(), http.StatusInsufficientStorage)
++				return
++			}
++			s.logger.Info("music: new page installed", "version", v, "bytes", len(body))
++		default:
++			http.Error(w, "unknown action", http.StatusBadRequest)
++			return
++		}
++	}
++	h := w.Header()
++	h.Set("Cache-Control", "no-store")
++	writeJSON(w, http.StatusOK, s.music.state())
++}
++
++// handleMusicBack is the way out when a page does not work at all: a page of
++// its own, without script, that no update replaces.
++func (s *Server) handleMusicBack(w http.ResponseWriter, _ *http.Request) {
++	w.Header().Set("Content-Type", "text/html; charset=utf-8")
++	w.Header().Set("Cache-Control", "no-store")
++	_, _ = io.WriteString(w, `<!DOCTYPE html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Terug</title>
++<style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:16px;padding:24px;background:#0b0c10;color:#f4f6f9;font:18px/1.5 system-ui,sans-serif;text-align:center}button,a{display:block;width:100%;box-sizing:border-box;padding:18px 24px;border:0;border-radius:99px;font:inherit;font-weight:700;background:#e8ebf0;color:#12151a;text-decoration:none}a{background:#1b1f26;color:#f4f6f9}</style>
++<p>Werkt het scherm niet goed?<br>Screen not working?</p><form method="post" action="/api/music/page?do=back&amp;go=home"><button>Vorige scherm / Previous screen</button></form><a href="/">Terug / Back</a><a href="/reborn">Reborn</a></html>`)
++}
++
++func isMusicOpening(r *http.Request) bool {
++	return r.Method == http.MethodGet && strings.Contains(r.Header.Get("Accept"), "text/html")
++}
+diff --git a/internal/webui/music_update_test.go b/internal/webui/music_update_test.go
+new file mode 100644
+index 0000000..58b0628
+--- /dev/null
++++ b/internal/webui/music_update_test.go
+@@ -0,0 +1,120 @@
++package webui
++
++import (
++	"bytes"
++	"compress/gzip"
++	"io"
++	"log/slog"
++	"net/http"
++	"net/http/httptest"
++	"strings"
++	"testing"
++)
++
++func musicTestPage(version, body string) []byte {
++	var b bytes.Buffer
++	z := gzip.NewWriter(&b)
++	io.WriteString(z, `<!DOCTYPE html><title>The Music</title><meta name="music-version" content="`+version+`">`+body+`</html>`)
++	z.Close()
++	return b.Bytes()
++}
++
++func TestMusicUpdate(t *testing.T) {
++	dir := t.TempDir()
++	start := func() (*Server, http.Handler) {
++		s := New("", slog.New(slog.NewTextHandler(io.Discard, nil)))
++		s.music.dir = dir
++		mux := http.NewServeMux()
++		mux.HandleFunc("/", s.handleMusic)
++		mux.HandleFunc(musicPagePath, s.handleMusicPage)
++		return s, corsMiddleware(newCrossOriginGuard(s.logger).handler(mux))
++	}
++	s, h := start()
++	do := func(method, path, origin string, body []byte) *httptest.ResponseRecorder {
++		r := httptest.NewRequest(method, "http://192.168.1.10:8888"+path, bytes.NewReader(body))
++		r.RemoteAddr = "192.168.1.50:1234"
++		if origin != "" {
++			r.Header.Set("Origin", origin)
++			r.Header.Set("Sec-Fetch-Site", "cross-site")
++		}
++		if path == "/" {
++			r.Header.Set("Accept", "text/html")
++		}
++		w := httptest.NewRecorder()
++		h.ServeHTTP(w, r)
++		return w
++	}
++	want := func(step, version string) {
++		t.Helper()
++		if s.music.state()["version"] != version {
++			t.Fatalf("%s: shows %v, want %s", step, s.music.state(), version)
++		}
++	}
++	built := musicBuiltIn().version
++	if built == "" {
++		t.Fatal("the built-in page has no version")
++	}
++	want("at first", built)
++
++	whole := musicTestPage("2099-01-01-0000", "a")
++	for name, c := range map[string]struct {
++		origin string
++		body   []byte
++		code   int
++	}{
++		"half a page":           {"", whole[:len(whole)-12], 400},
++		"no page":               {"", []byte("hello"), 400},
++		"an old page":           {"", musicTestPage("2020-01-01-0000", ""), 409},
++		"another website":       {"https://evil.example", whole, 403},
++		"a hidden origin":       {"null", whole, 403},
++		"a website by LAN name": {"http://evil.example", whole, 403},
++	} {
++		if w := do("POST", musicPagePath, c.origin, c.body); w.Code != c.code {
++			t.Errorf("%s: %d %s", name, w.Code, w.Body)
++		}
++		want(name, built)
++	}
++	if w := do("POST", musicPagePath+"?do=back", "https://evil.example", nil); w.Code != 403 {
++		t.Error("another website went back:", w.Code)
++	}
++
++	// Another speaker's page may do it, and may read the answer.
++	w := do("POST", musicPagePath, "http://192.168.1.11:8888", whole)
++	if w.Code != 200 || w.Header().Get("Access-Control-Allow-Origin") != "http://192.168.1.11:8888" {
++		t.Fatal(w.Code, w.Body, w.Header())
++	}
++	want("installed", "2099-01-01-0000")
++	if do("POST", musicPagePath, "", whole).Code != 409 {
++		t.Error("the same page went on twice")
++	}
++	do("POST", musicPagePath+"?do=proven&version=2099-01-01-0000", "", nil)
++
++	// It survives a restart, and a page that never starts is taken away again.
++	s, h = start()
++	want("after a restart", "2099-01-01-0000")
++	do("POST", musicPagePath, "", musicTestPage("2099-01-02-0000", "broken"))
++	s, h = start()
++	for i := 0; i < musicTries; i++ {
++		if !strings.Contains(do("GET", "/", "", nil).Body.String(), "broken") {
++			t.Fatal("gave up too soon", i)
++		}
++	}
++	if strings.Contains(do("GET", "/", "", nil).Body.String(), "broken") {
++		t.Fatal("still shows the broken page")
++	}
++	want("healed", "2099-01-01-0000")
++	if s.music.state()["skipped"] != "2099-01-02-0000" {
++		t.Error("the broken page would be offered again")
++	}
++	for i := 0; i < 9; i++ {
++		do("GET", "/", "", nil)
++	}
++	want("a proven page stays", "2099-01-01-0000")
++	do("POST", musicPagePath+"?do=back", "", nil)
++	want("back to the start", built)
++	if do("POST", musicPagePath+"?do=back", "", nil).Code != 409 {
++		t.Error("went back from the built-in page")
++	}
++	s, h = start()
++	want("and after a restart", built)
++}
+diff --git a/internal/webui/music_volumes.go b/internal/webui/music_volumes.go
+new file mode 100644
+index 0000000..716dbf2
+--- /dev/null
++++ b/internal/webui/music_volumes.go
+@@ -0,0 +1,81 @@
++// Added by The Music, a modified build of STR (see NOTICE): the volume of the
++// other speakers in the house, grouped or not, for a slider per speaker. The
++// page can only talk to the speaker that serves it, so that one passes it on.
++package webui
++
++import (
++	"context"
++	"net/http"
++	"sync"
++	"time"
++
++	"github.com/JRpersonal/streborn/internal/boxapi"
++)
++
++type musicVolume struct {
++	IP     string `json:"ip"`
++	Volume int    `json:"volume"` // -1 when the speaker did not answer
++}
++
++// handleMusicVolumes: GET lists the other speakers' levels, PUT {"ip","value"}
++// sets one. Only speakers on this one's own peer list are ever reached.
++func (s *Server) handleMusicVolumes(w http.ResponseWriter, r *http.Request) {
++	if !requireMethod(w, r, http.MethodGet, http.MethodPut) {
++		return
++	}
++	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
++	defer cancel()
++	var peers []PeerLink
++	if s.cachedPeersFn != nil {
++		peers = s.cachedPeersFn()
++	}
++	if len(peers) == 0 && s.peersFn != nil {
++		peers = s.peersFn(ctx)
++	}
++	if r.Method == http.MethodPut {
++		var req struct {
++			IP    string `json:"ip"`
++			Value int    `json:"value"`
++		}
++		if !decodeJSONRequest(w, r, 256, &req) {
++			return
++		}
++		if req.Value < 0 || req.Value > 100 {
++			http.Error(w, "value must be 0..100", http.StatusBadRequest)
++			return
++		}
++		known := false
++		for _, p := range peers {
++			known = known || (p.IP != "" && p.IP == req.IP)
++		}
++		if !known {
++			http.Error(w, "unknown speaker", http.StatusBadRequest)
++			return
++		}
++		if err := boxapi.New(req.IP).SetVolume(ctx, req.Value); err != nil {
++			http.Error(w, err.Error(), http.StatusBadGateway)
++			return
++		}
++		writeJSON(w, http.StatusOK, musicVolume{req.IP, req.Value})
++		return
++	}
++	out := make([]musicVolume, len(peers))
++	var wg sync.WaitGroup
++	for i, p := range peers {
++		out[i] = musicVolume{p.IP, -1}
++		if p.IP == "" {
++			continue
++		}
++		wg.Add(1)
++		go func() {
++			defer wg.Done()
++			c, stop := context.WithTimeout(ctx, 2*time.Second)
++			defer stop()
++			if v, err := boxapi.New(p.IP).GetVolume(c); err == nil {
++				out[i].Volume = v.Actual
++			}
++		}()
++	}
++	wg.Wait()
++	writeJSON(w, http.StatusOK, out)
++}
+diff --git a/internal/webui/server.go b/internal/webui/server.go
+index 9a330ce..1c144cb 100644
+--- a/internal/webui/server.go
++++ b/internal/webui/server.go
+@@ -199,6 +199,7 @@ type Server struct {
+ 	// responses so the box picks them up on its own poll. nil when not wired.
+ 	publishStoredMusic func([]StoredMusicSource)
+ 	renderer           *upnp.Renderer
++	music              musicPages // The Music: the start page (music_update.go)
+ 	blockfall          blockfallMusic
+ 	// sleep is the armed sleep timer, if any. See sleeptimer.go.
+ 	sleep sleepState
+@@ -2234,7 +2235,7 @@ func (s *Server) refreshPairingInBackground() {
+ func New(addr string, logger *slog.Logger, opts ...Option) *Server {
+ 	s := &Server{addr: addr, logger: logger, queue: newPlayQueue(),
+ 		mirrorKick: make(chan struct{}, 1), memberStartedKick: make(chan struct{}, 1),
+-		alarmReload: make(chan struct{}, 1)}
++		alarmReload: make(chan struct{}, 1), music: musicPages{dir: strNANDDir + "/music"}}
+ 	for _, o := range opts {
+ 		o(s)
+ 	}
+@@ -2279,7 +2280,11 @@ func (s *Server) Run(ctx context.Context) error {
+ 	s.logger.Warn("webui phase: Run entered", "addr", s.addr)
+ 	s.baseCtx = ctx
+ 	mux := http.NewServeMux()
+-	mux.HandleFunc("/", s.handleIndex)
++	mux.HandleFunc("/", s.handleMusic) // The Music: STR's own remote is on /reborn
++	mux.HandleFunc("/reborn", s.handleIndex)
++	mux.HandleFunc("/api/music/volumes", s.handleMusicVolumes)
++	mux.HandleFunc(musicPagePath, s.handleMusicPage)
++	mux.HandleFunc("/back", s.handleMusicBack)
+ 	mux.HandleFunc("/manifest.webmanifest", s.handleManifest)
+ 	mux.HandleFunc("/icon.png", s.handleIcon)
+ 	mux.HandleFunc("/share.json", s.handleShare)
+@@ -2626,7 +2631,7 @@ func corsMiddleware(next http.Handler) http.Handler {
+ 		// The self-update endpoint alone also answers another speaker's page,
+ 		// so the phone can update every speaker from one page
+ 		// (selfupdate_phone.go). Every other path keeps the rule below.
+-		if r.URL.Path == selfUpdateAPIPath && selfUpdateCORS(w, r) {
++		if (r.URL.Path == selfUpdateAPIPath || r.URL.Path == musicPagePath) && selfUpdateCORS(w, r) {
+ 			return
+ 		}
+ 		origin := r.Header.Get("Origin")
